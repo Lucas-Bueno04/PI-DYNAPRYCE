@@ -33,6 +33,8 @@ INSERT INTO core.lote_exportacao (tenant_id, id, hash_recomendacoes) VALUES (%(t
 INSERT INTO core.recomendacao (tenant_id, id, contrato_id, preco_alvo_id, politica_versao,
     competencia, preco_vigente, preco_proposto, data_efeito, trajetoria)
   VALUES (%(t)s, %(u)s, 'C', %(u)s, 1, '2026-01-01', 1, 2, '2026-03-01', '[]');
+INSERT INTO core.movimentacao_preco (tenant_id, contrato_id, tipo, preco_novo, registrada_em)
+  VALUES (%(t)s, 'C', 'cadastro', 1, now());
 INSERT INTO core.divergencia_cobranca (tenant_id, contrato_id, competencia, aprovado, cobrado)
   VALUES (%(t)s, 'C', '2026-01-01', 1, 2);
 INSERT INTO core.cotacao (tenant_id, regime, politica_versao, entradas, preco, decomposicao)

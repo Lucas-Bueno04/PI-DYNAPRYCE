@@ -7,8 +7,8 @@ import { Redefinir } from "../features/auth/Redefinir";
 import { Clientes } from "../features/clientes/Clientes";
 import { Ficha } from "../features/clientes/Ficha";
 import { Cotacao } from "../features/cotacao/Cotacao";
+import { Negociacao } from "../features/negociacao/Negociacao";
 import { Painel } from "../features/painel/Painel";
-import { Recomendacoes } from "../features/recomendacoes/Recomendacoes";
 import { Usuarios } from "../features/usuarios/Usuarios";
 import { Moldura } from "./Moldura";
 
@@ -20,9 +20,9 @@ export function App() {
       <Route element={<Guarda><Moldura /></Guarda>}>
         <Route path="/" element={<Painel />} />
         <Route path="/clientes" element={<Clientes />} />
-        <Route path="/recomendacoes" element={<Recomendacoes />} />
         <Route path="/clientes/:contratoId" element={<Ficha />} />
         <Route path="/churn" element={<Churn />} />
+        <Route path="/negociacao" element={<Negociacao />} />
         <Route path="/cotacao" element={<Cotacao />} />
         <Route path="/acompanhamento" element={<Acompanhamento />} />
         <Route path="/usuarios" element={<Guarda papel="administrar"><Usuarios /></Guarda>} />

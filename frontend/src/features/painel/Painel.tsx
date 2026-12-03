@@ -3,18 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
 import { consultaDoPainel } from "../../shared/api/consultas";
+import { COR_DOS_ESTADOS, ROTULO_DOS_ESTADOS } from "../../shared/lib/estados";
 import { moeda, percentual } from "../../shared/lib/formato";
 import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 import { Grafico } from "../../shared/ui/Grafico";
 import { Kpi } from "../../shared/ui/Kpi";
-
-const COR_DOS_ESTADOS: Record<string, string> = {
-  pendente: "yellow", aprovada: "alta", exportada: "cyan", rejeitada: "gray", expirada: "gray", falha_exportacao: "baixa",
-};
-const ROTULO_DOS_ESTADOS: Record<string, string> = {
-  pendente: "Pendentes", aprovada: "Aprovadas", exportada: "Exportadas", rejeitada: "Rejeitadas", expirada: "Expiradas", falha_exportacao: "Falha na exportação",
-};
 
 function Quadro({ titulo, opcao }: { titulo: string; opcao: object }) {
   return (
@@ -76,7 +70,7 @@ export function Painel() {
       </SimpleGrid>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
         <Card>
-          <Group justify="space-between" mb="xs"><Text fw={600}>Ciclo de recomendações</Text><Anchor component={Link} to="/recomendacoes" size="sm">Abrir</Anchor></Group>
+          <Group justify="space-between" mb="xs"><Text fw={600}>Ciclo de recomendações</Text><Anchor component={Link} to="/negociacao" size="sm">Abrir</Anchor></Group>
           <Group>
             {Object.entries(data.recomendacoes).map(([estado, n]) => (
               <Badge key={estado} size="lg" variant="light" color={COR_DOS_ESTADOS[estado] ?? "gray"}>{ROTULO_DOS_ESTADOS[estado] ?? estado}: {n}</Badge>

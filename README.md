@@ -33,6 +33,7 @@ O método segue o artigo *Precificação Dinâmica*, de Lucas Bueno.
 ## Funcionalidades
 
 - Painel da carteira, ficha de cada cliente e risco de churn.
+- Cadastro de cliente, negociação de reajustes e histórico de preços.
 - Laboratório de estimação e simulação de políticas pela linha de comando.
 - Importação por planilha e conectores somente leitura para o Domínio (ODBC), o Omie (API) e o índice de inflação do BCB.
 - Vínculo entre empresas e contratos, com pendências visíveis.

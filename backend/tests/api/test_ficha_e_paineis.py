@@ -1,3 +1,4 @@
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
@@ -70,3 +71,22 @@ def test_painel_de_churn(cliente: TestClient, preco: CenarioDePreco) -> None:
     ]
     assert (corpo["receita_em_risco"], corpo["participacao_pct"]) == ("900.00", "67.3")
     assert corpo["cobranca_interrompida"] == []
+
+
+def test_painel_de_negociacao(cliente: TestClient, preco: CenarioDePreco) -> None:
+    _carteira(preco)
+    resposta = cliente.get("/api/v1/paineis/negociacao", headers=_cabecalho(cliente, preco.tenant))
+    assert resposta.status_code == 200
+    corpo = resposta.json()
+    assert corpo["taxa_de_aceite_pct"] is None
+    (item,) = corpo["fila"]
+    assert (item["contrato_id"], item["estado"], item["preco_vigente"]) == (
+        "C1",
+        "pendente",
+        "437.00",
+    )
+    vigente, proposto = Decimal(item["preco_vigente"]), Decimal(item["preco_proposto"])
+    assert Decimal(item["ganho_mensal"]) == proposto - vigente
+    assert item["aumento_pct"] == str(
+        ((proposto - vigente) / vigente * 100).quantize(Decimal("0.1"))
+    )

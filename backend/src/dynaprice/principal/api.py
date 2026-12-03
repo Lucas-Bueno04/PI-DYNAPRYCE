@@ -49,6 +49,12 @@ from dynaprice.aplicacao.casos_de_uso.diagnostico import ConsultarDiagnostico
 from dynaprice.aplicacao.casos_de_uso.exportar import SolicitarExportacao, TentarExportarDeNovo
 from dynaprice.aplicacao.casos_de_uso.ficha import ConsultarFicha
 from dynaprice.aplicacao.casos_de_uso.importar import ImportarPlanilha
+from dynaprice.aplicacao.casos_de_uso.movimentacoes import (
+    AlterarPreco,
+    CadastrarContrato,
+    RegistrarTentativa,
+)
+from dynaprice.aplicacao.casos_de_uso.negociacao import ConsultarPainelDeNegociacao
 from dynaprice.aplicacao.casos_de_uso.politicas import CriarRascunhoDePolitica, PublicarPolitica
 from dynaprice.aplicacao.casos_de_uso.provisorios import ProvisoriosAbaixoDoEsforco
 from dynaprice.aplicacao.casos_de_uso.risco import ConsultarPainelDeChurn
@@ -158,7 +164,11 @@ def montar_casos(
         provisorios=ProvisoriosAbaixoDoEsforco(fabrica),
         listar_clientes=ListarClientes(fabrica),
         ficha=ConsultarFicha(fabrica),
+        alterar_preco=AlterarPreco(fabrica, relogio),
+        cadastrar_contrato=CadastrarContrato(fabrica, relogio),
+        registrar_tentativa=RegistrarTentativa(fabrica, relogio),
         painel_de_churn=ConsultarPainelDeChurn(fabrica),
+        painel_de_negociacao=ConsultarPainelDeNegociacao(fabrica),
         painel=ConsultarPainel(fabrica),
     )
 

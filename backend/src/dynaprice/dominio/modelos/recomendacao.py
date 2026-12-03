@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from dynaprice.dominio.modelos.ajustes import Kappa
 from dynaprice.dominio.modelos.competencia import Competencia
 from dynaprice.dominio.modelos.dinheiro import Dinheiro
 from dynaprice.dominio.modelos.erros import TransicaoInvalida
+from dynaprice.dominio.modelos.movimentacao import MovimentacaoDePreco, TipoDeMovimentacao
 
 
 class EstadoRecomendacao(StrEnum):
@@ -39,6 +41,28 @@ class Recomendacao:
     lote_id: UUID | None = None
     motivo: str = ""
     decidido_por: UUID | None = None
+
+    def tentativa_recusada(self, em: datetime) -> MovimentacaoDePreco:
+        return MovimentacaoDePreco(
+            self.contrato_id,
+            TipoDeMovimentacao.TENTATIVA,
+            self.preco_vigente,
+            self.preco_proposto,
+            self.motivo,
+            em,
+            self.decidido_por,
+        )
+
+    def reajuste_aplicado(self, anterior: Dinheiro, em: datetime) -> MovimentacaoDePreco:
+        return MovimentacaoDePreco(
+            self.contrato_id,
+            TipoDeMovimentacao.REAJUSTE,
+            anterior,
+            self.preco_proposto,
+            "",
+            em,
+            self.decidido_por,
+        )
 
     def _transitar(
         self, origem: EstadoRecomendacao, destino: EstadoRecomendacao, **mudancas: object

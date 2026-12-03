@@ -23,7 +23,7 @@ function grupos(administra: boolean): Grupo[] {
     {
       titulo: "Precificação",
       itens: [
-        { para: "/recomendacoes", rotulo: "Recomendações" },
+        { para: "/negociacao", rotulo: "Negociação" },
         { para: "/cotacao", rotulo: "Cotação" },
       ],
     },

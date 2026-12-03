@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProvedorDeCompetencia } from "../../app/competencia";
@@ -20,6 +21,7 @@ const FICHA = {
   horas_por_departamento: { fiscal: "2.785", contabil: "2.483", folha: "0.667" },
   meses: 12,
   historico: [{ competencia: "2025-12", preco_alvo: "614.27", cobrado: "437.00" }],
+  movimentacoes: [{ contrato_id: "C0007", tipo: "tentativa", preco_anterior: "437.00", preco_novo: "520.00", variacao_pct: "19.0", observacao: "achou caro", registrada_em: "2027-01-10T12:00:00Z" }],
   recomendacoes: [{ id: "r1", competencia: "2025-12", efeito: "2026-03", estado: "pendente", preco_vigente: "437.00", preco_proposto: "502.55" }],
 };
 
@@ -65,4 +67,47 @@ describe("ficha do cliente", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("ficha do contrato");
   });
 
+  it("mostra o histórico de negociação", async () => {
+    simularApi({ "GET /api/v1/clientes/C0007": [200, FICHA] });
+    abrir();
+    expect(await screen.findByText("achou caro")).toBeInTheDocument();
+    expect(screen.getByText("Sem sucesso")).toBeInTheDocument();
+    expect(screen.getByText("19.0%")).toBeInTheDocument();
+  });
+
+  it("aprovador registra o novo valor combinado", async () => {
+    definirAcesso(tokenFalso({ roles: ["aprovar"], mfa: true }));
+    const pedidos = simularApi({
+      "GET /api/v1/clientes/C0007": [200, FICHA],
+      "GET /api/v1/clientes": [200, [FICHA.cliente]],
+      "POST /api/v1/contratos/C0007/preco": [204],
+    });
+    abrir();
+    await userEvent.click(await screen.findByRole("button", { name: "Registrar negociação" }));
+    const dialogo = await screen.findByRole("dialog");
+    await userEvent.type(within(dialogo).getByLabelText("Novo valor"), "1.480,50");
+    await userEvent.type(within(dialogo).getByLabelText("Motivo"), "acordo");
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Registrar" }));
+    await waitFor(() => expect(pedidos.find((p) => p.metodo === "POST")?.corpo).toEqual({ preco: "1480.50", motivo: "acordo" }));
+  });
+
+  it("quem não aprova só registra tentativa sem sucesso", async () => {
+    const pedidos = simularApi({
+      "GET /api/v1/clientes/C0007": [200, FICHA],
+      "GET /api/v1/clientes": [200, [FICHA.cliente]],
+      "POST /api/v1/contratos/C0007/tentativas": [204],
+    });
+    abrir();
+    await userEvent.click(await screen.findByRole("button", { name: "Registrar negociação" }));
+    const dialogo = await screen.findByRole("dialog");
+    expect(dialogo).toHaveTextContent("exige um usuário aprovador");
+    await userEvent.type(within(dialogo).getByLabelText("Valor proposto"), "1.250");
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Registrar" }));
+    expect(await within(dialogo).findByRole("alert")).toHaveTextContent("Informe o valor");
+    await userEvent.clear(within(dialogo).getByLabelText("Valor proposto"));
+    await userEvent.type(within(dialogo).getByLabelText("Valor proposto"), "500");
+    await userEvent.type(within(dialogo).getByLabelText("O que o cliente respondeu"), "vai pensar");
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Registrar" }));
+    await waitFor(() => expect(pedidos.find((p) => p.metodo === "POST")?.corpo).toEqual({ preco_proposto: "500", observacao: "vai pensar" }));
+  });
 });

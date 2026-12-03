@@ -23,6 +23,9 @@ from dynaprice.adaptadores.saida.postgres.repositorios.fatos import (
     RepositorioDeFatosPostgres,
 )
 from dynaprice.adaptadores.saida.postgres.repositorios.lotes import RepositorioDeLotesPostgres
+from dynaprice.adaptadores.saida.postgres.repositorios.movimentacoes import (
+    RepositorioDeMovimentacoesPostgres,
+)
 from dynaprice.adaptadores.saida.postgres.repositorios.precificacao import (
     RepositorioDePoliticasPostgres,
     RepositorioDePrecosAlvoPostgres,
@@ -47,6 +50,7 @@ __all__ = [
     "RepositorioDeExtracoesPostgres",
     "RepositorioDeFatosPostgres",
     "RepositorioDeLotesPostgres",
+    "RepositorioDeMovimentacoesPostgres",
     "RepositorioDePoliticasPostgres",
     "RepositorioDePrecosAlvoPostgres",
     "RepositorioDeRecomendacoesPostgres",

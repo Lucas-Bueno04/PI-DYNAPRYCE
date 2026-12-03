@@ -165,3 +165,15 @@ class TestSimulacaoFalhaNaExportacao:
         assert len(lotes) == 1
         assert lotes[0][0] == lote
         assert lotes[0][1] is not None
+
+
+def test_exportar_registra_o_reajuste_no_historico(
+    preco: CenarioDePreco, pool: ConnectionPool
+) -> None:
+    _aprovada(preco)
+    SolicitarExportacao(preco.fabrica, preco.relogio).executar(preco.aprovador)
+    _laco(preco, pool, ExportadorQueFalha(falhar=False)).executar_um()
+    with preco.fabrica.para_tenant(preco.tenant) as uow:
+        (movimentacao,) = uow.movimentacoes.do_contrato("C1")
+    assert movimentacao.tipo.value == "reajuste"
+    assert movimentacao.variacao is not None and movimentacao.variacao > 0

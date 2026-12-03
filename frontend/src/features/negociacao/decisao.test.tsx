@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { definirAcesso } from "../../shared/api/sessao";
 import { renderizar, simularApi, texto, tokenFalso } from "../../test/apoio";
-import { Recomendacoes } from "./Recomendacoes";
+import { Negociacao } from "./Negociacao";
+
+vi.mock("echarts-for-react", () => ({ default: () => <div data-testid="grafico" /> }));
 
 const ITEM = {
   id: "r1",
@@ -33,44 +35,22 @@ beforeEach(() => {
   definirAcesso(APROVADOR);
 });
 
+const PAINEL = {
+  etapas: [], taxa_de_aceite_pct: null, calendario: [], motivos_de_recusa: [], movimentacoes: [],
+  fila: [{ id: "r1", contrato_id: "C1", cliente: "E-C1", estado: "pendente", efeito: "2027-03", preco_vigente: "437.00",
+    preco_proposto: "502.55", aumento_pct: "15.0", ganho_mensal: "65.55", passos: 3 }],
+};
+
 async function abrirDetalhe() {
-  renderizar(<Recomendacoes />);
-  await userEvent.click(await screen.findByRole("button", { name: "Ver C1" }));
+  renderizar(<Negociacao />);
+  await userEvent.click(await screen.findByRole("button", { name: "Decidir C1" }));
   return screen.findByRole("dialog");
 }
 
-describe("fila de recomendações", () => {
-  it("lista os valores em pt-BR", async () => {
-    simularApi({ "GET /api/v1/recomendacoes": [200, [ITEM]] });
-    renderizar(<Recomendacoes />);
-    const linha = (await screen.findByText("C1")).closest("tr") as HTMLElement;
-    expect(texto(linha.textContent ?? "")).toContain("R$ 437,00");
-    expect(texto(linha.textContent ?? "")).toContain("R$ 502,55");
-  });
-
-  it("fila vazia diz que não há nada esperando decisão", async () => {
-    simularApi({ "GET /api/v1/recomendacoes": [200, []] });
-    renderizar(<Recomendacoes />);
-    expect(await screen.findByText(/Fila vazia/)).toBeInTheDocument();
-  });
-
-  it("clicar na linha abre o detalhe", async () => {
-    simularApi({ "GET /api/v1/recomendacoes": [200, [ITEM]] });
-    renderizar(<Recomendacoes />);
-    await userEvent.click(await screen.findByText("C1"));
-    expect(await screen.findByRole("dialog")).toHaveTextContent("Contrato C1");
-  });
-
-  it("pede só as pendentes por padrão", async () => {
-    const pedidos = simularApi({ "GET /api/v1/recomendacoes": [200, []] });
-    renderizar(<Recomendacoes />);
-    await waitFor(() => expect(pedidos).toHaveLength(1));
-    expect(pedidos[0]?.caminho).toBe("/api/v1/recomendacoes");
-    expect(pedidos[0]?.consulta.get("estado")).toBe("pendente");
-  });
-
+describe("decisão de um reajuste", () => {
   it("mostra a decomposição: piso, horas por departamento, τ, κ e nível", async () => {
-    simularApi({ "GET /api/v1/recomendacoes": [200, [ITEM]] });
+    simularApi({ "GET /api/v1/paineis/negociacao": [200, PAINEL],
+      "GET /api/v1/recomendacoes": [200, [ITEM]] });
     const dialogo = await abrirDetalhe();
     const conteudo = texto(dialogo.textContent ?? "");
     expect(conteudo).toContain("R$ 235,00");
@@ -84,6 +64,7 @@ describe("fila de recomendações", () => {
 
   it("aprova enviando a versão lida", async () => {
     const pedidos = simularApi({
+      "GET /api/v1/paineis/negociacao": [200, PAINEL],
       "GET /api/v1/recomendacoes": [200, [ITEM]],
       "POST /api/v1/recomendacoes/r1/decisao": [204],
     });
@@ -100,7 +81,8 @@ describe("fila de recomendações", () => {
 
   it("aprovar pede TOTP quando a sessão não tem", async () => {
     definirAcesso(tokenFalso({ roles: ["aprovar"], mfa: false }));
-    const pedidos = simularApi({ "GET /api/v1/recomendacoes": [200, [ITEM]] });
+    const pedidos = simularApi({ "GET /api/v1/paineis/negociacao": [200, PAINEL],
+      "GET /api/v1/recomendacoes": [200, [ITEM]] });
     const dialogo = await abrirDetalhe();
     await userEvent.click(within(dialogo).getByRole("button", { name: "Aprovar" }));
     expect(await within(dialogo).findByRole("alert")).toHaveTextContent("TOTP");
@@ -108,7 +90,8 @@ describe("fila de recomendações", () => {
   });
 
   it("rejeitar exige motivo", async () => {
-    const pedidos = simularApi({ "GET /api/v1/recomendacoes": [200, [ITEM]] });
+    const pedidos = simularApi({ "GET /api/v1/paineis/negociacao": [200, PAINEL],
+      "GET /api/v1/recomendacoes": [200, [ITEM]] });
     const dialogo = await abrirDetalhe();
     await userEvent.click(within(dialogo).getByRole("button", { name: "Rejeitar" }));
     expect(await within(dialogo).findByRole("alert")).toHaveTextContent("motivo");
@@ -117,6 +100,7 @@ describe("fila de recomendações", () => {
 
   it("ajusta κ com justificativa", async () => {
     const pedidos = simularApi({
+      "GET /api/v1/paineis/negociacao": [200, PAINEL],
       "GET /api/v1/recomendacoes": [200, [ITEM]],
       "POST /api/v1/recomendacoes/r1/decisao": [204],
     });
@@ -136,6 +120,7 @@ describe("fila de recomendações", () => {
 
   it("conflito avisa que outra pessoa decidiu", async () => {
     simularApi({
+      "GET /api/v1/paineis/negociacao": [200, PAINEL],
       "GET /api/v1/recomendacoes": [200, [ITEM]],
       "POST /api/v1/recomendacoes/r1/decisao": [409, { status: 409 }],
     });
@@ -146,6 +131,7 @@ describe("fila de recomendações", () => {
 
   it("não mostra regra de preço própria: os valores vêm da API", async () => {
     simularApi({
+      "GET /api/v1/paineis/negociacao": [200, PAINEL],
       "GET /api/v1/recomendacoes": [
         200,
         [{ ...ITEM, decomposicao: { ...ITEM.decomposicao, preco_alvo: "999.99" } }],
@@ -153,5 +139,11 @@ describe("fila de recomendações", () => {
     });
     const dialogo = await abrirDetalhe();
     expect(texto(dialogo.textContent ?? "")).toContain("R$ 999,99");
+  });
+
+  it("pede só as recomendações pendentes", async () => {
+    const pedidos = simularApi({ "GET /api/v1/paineis/negociacao": [200, PAINEL], "GET /api/v1/recomendacoes": [200, [ITEM]] });
+    await abrirDetalhe();
+    expect(pedidos.find((p) => p.caminho.endsWith("/recomendacoes"))?.consulta.get("estado")).toBe("pendente");
   });
 });

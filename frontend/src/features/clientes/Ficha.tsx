@@ -1,5 +1,6 @@
-import { Anchor, Badge, Card, Grid, SimpleGrid, Stack, Table, Text } from "@mantine/core";
+import { Anchor, Badge, Button, Card, Grid, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
 import { api } from "../../shared/api/cliente";
@@ -9,7 +10,9 @@ import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Campo } from "../../shared/ui/Campo";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 import { Grafico } from "../../shared/ui/Grafico";
+import { Historico } from "../../shared/ui/Historico";
 import { Kpi } from "../../shared/ui/Kpi";
+import { RegistrarNegociacao } from "../negociacao/RegistrarNegociacao";
 
 const DEPARTAMENTO: Record<string, string> = { fiscal: "Fiscal", contabil: "Contábil", folha: "Folha de pagamento" };
 const MESES = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -21,6 +24,7 @@ function valorOuNada(valor: string | null): number | null {
 export function Ficha() {
   const { contratoId = "" } = useParams();
   const { competencia } = useCompetencia();
+  const [negociando, setNegociando] = useState(false);
   const { data, isError, isLoading } = useQuery({
     queryKey: ["ficha", contratoId, competencia],
     queryFn: async () =>
@@ -52,6 +56,7 @@ export function Ficha() {
       <Cabecalho titulo={`Contrato ${cliente.contrato_id}`} descricao={`Regime ${cliente.regime ?? "não definido"} · ${rotuloDaCompetencia(competencia)}`}>
         {cliente.provisorio && <Badge variant="outline" color="gray">Provisório</Badge>}
         {cliente.recomendacao && <Badge variant="light" tt="capitalize">Recomendação {cliente.recomendacao}</Badge>}
+        <Button onClick={() => setNegociando(true)}>Registrar negociação</Button>
       </Cabecalho>
       <SimpleGrid component={Card} className="livro" cols={{ base: 1, xs: 2, md: 4 }}>
         <Kpi rotulo="Preço vigente" valor={moeda(cliente.preco_vigente)} />
@@ -121,6 +126,11 @@ export function Ficha() {
           {data.recomendacoes.length === 0 && <Text className="vazio-tabela">Nenhuma recomendação para este contrato.</Text>}
         </Card>
       </SimpleGrid>
+      <Card p={0}>
+        <Text fw={600} p="md">Histórico de negociação</Text>
+        <Historico itens={data.movimentacoes} />
+      </Card>
+      {negociando && <RegistrarNegociacao contratoId={cliente.contrato_id} aoFechar={() => setNegociando(false)} />}
       <Text size="sm" c="dimmed">A identificação é um pseudônimo: o sistema não guarda nome nem CNPJ do cliente.</Text>
     </Stack>
   );

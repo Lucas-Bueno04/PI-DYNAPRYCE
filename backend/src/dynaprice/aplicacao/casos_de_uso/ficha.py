@@ -8,6 +8,7 @@ from dynaprice.aplicacao.erros import NaoEncontrado
 from dynaprice.aplicacao.portas import FabricaDeUnidades, PrecoAlvoRegistrado, UnidadeDeTrabalho
 from dynaprice.dominio.modelos import Competencia
 from dynaprice.dominio.modelos.autenticacao import Principal
+from dynaprice.dominio.modelos.movimentacao import MovimentacaoDePreco
 from dynaprice.dominio.modelos.recomendacao import Recomendacao
 
 MESES_DO_HISTORICO = 12
@@ -36,6 +37,7 @@ class FichaDoCliente:
     meses: int | None
     historico: tuple[PontoDoHistorico, ...]
     recomendacoes: tuple[Recomendacao, ...]
+    movimentacoes: tuple[MovimentacaoDePreco, ...]
 
 
 class ConsultarFicha:
@@ -55,6 +57,7 @@ class ConsultarFicha:
                 raise NaoEncontrado("contrato")
             atual = _alvo(uow, contrato_id, competencia)
             return FichaDoCliente(
+                movimentacoes=tuple(uow.movimentacoes.do_contrato(contrato_id)),
                 cliente=cliente,
                 empresas=_empresas(uow, contrato_id, competencia),
                 horas_por_departamento=_horas(atual),

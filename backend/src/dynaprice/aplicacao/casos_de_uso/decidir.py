@@ -104,7 +104,9 @@ class DecidirRecomendacao:
             case Rejeitar(motivo):
                 if not motivo.strip():
                     raise ValorInvalido("a rejeição exige motivo")
-                return atual.rejeitar(por, motivo), "recomendacao_rejeitada"
+                recusada = atual.rejeitar(por, motivo)
+                uow.movimentacoes.registrar(recusada.tentativa_recusada(self._relogio.agora()))
+                return recusada, "recomendacao_rejeitada"
 
     @staticmethod
     def _ajustar(

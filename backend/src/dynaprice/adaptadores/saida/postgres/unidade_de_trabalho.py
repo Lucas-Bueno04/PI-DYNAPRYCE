@@ -21,6 +21,7 @@ from dynaprice.adaptadores.saida.postgres.repositorios import (
     RepositorioDeExtracoesPostgres,
     RepositorioDeFatosPostgres,
     RepositorioDeLotesPostgres,
+    RepositorioDeMovimentacoesPostgres,
     RepositorioDePoliticasPostgres,
     RepositorioDePrecosAlvoPostgres,
     RepositorioDeRecomendacoesPostgres,
@@ -52,6 +53,7 @@ class UnidadeDeTrabalhoPostgres:
     alertas: AlertasPostgres
     divergencias: RepositorioDeDivergenciasPostgres
     lotes: RepositorioDeLotesPostgres
+    movimentacoes: RepositorioDeMovimentacoesPostgres
     extracoes: RepositorioDeExtracoesPostgres
     conectores: RepositorioDeConectoresPostgres
     retencao: RetencaoPostgres
@@ -94,6 +96,7 @@ class UnidadeDeTrabalhoPostgres:
         self.alertas = AlertasPostgres(self._conexao)
         self.divergencias = RepositorioDeDivergenciasPostgres(self._conexao)
         self.lotes = RepositorioDeLotesPostgres(self._conexao)
+        self.movimentacoes = RepositorioDeMovimentacoesPostgres(self._conexao)
         self.extracoes = RepositorioDeExtracoesPostgres(self._conexao)
         self.conectores = RepositorioDeConectoresPostgres(self._conexao)
         self.retencao = RetencaoPostgres(self._conexao)

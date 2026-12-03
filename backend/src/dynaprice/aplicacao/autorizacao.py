@@ -12,6 +12,7 @@ class Acao(StrEnum):
     IMPORTAR_DADOS = "importar_dados"
     GERIR_VINCULOS = "gerir_vinculos"
     DECIDIR_RECOMENDACAO = "decidir_recomendacao"
+    REGISTRAR_NEGOCIACAO = "registrar_negociacao"
     EXPORTAR_RECOMENDACOES = "exportar_recomendacoes"
     TRATAR_DIVERGENCIA = "tratar_divergencia"
     PUBLICAR_POLITICA = "publicar_politica"
@@ -37,6 +38,7 @@ MATRIZ: dict[Acao, Regra] = {
     Acao.IMPORTAR_DADOS: Regra(_ANALISTAS),
     Acao.GERIR_VINCULOS: Regra(_ANALISTAS),
     Acao.DECIDIR_RECOMENDACAO: Regra(_APROVADORES, exige_mfa=True),
+    Acao.REGISTRAR_NEGOCIACAO: Regra(_LEITORES),
     Acao.EXPORTAR_RECOMENDACOES: Regra(_APROVADORES, exige_mfa=True),
     Acao.TRATAR_DIVERGENCIA: Regra(_APROVADORES, exige_mfa=True),
     Acao.PUBLICAR_POLITICA: Regra(_APROVADORES, exige_mfa=True),

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -51,4 +51,32 @@ describe("clientes", () => {
     expect(await screen.findByText("ficha aberta")).toBeInTheDocument();
   });
 
+  it("cadastra um cliente novo", async () => {
+    const pedidos = simularApi({ "GET /api/v1/clientes": [200, LISTA], "POST /api/v1/contratos": [204] });
+    renderizar(<ProvedorDeCompetencia><Clientes /></ProvedorDeCompetencia>);
+    await userEvent.click(await screen.findByRole("button", { name: "Novo cliente" }));
+    const dialogo = await screen.findByRole("dialog");
+    await userEvent.type(within(dialogo).getByLabelText("Código do contrato"), "C0501");
+    await userEvent.type(within(dialogo).getByLabelText("Valor mensal"), "450,00");
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Cadastrar" }));
+    await waitFor(() => expect(pedidos.find((p) => p.metodo === "POST")?.corpo).toMatchObject({
+      contrato_id: "C0501", empresa_id: "E-C0501", regime: "SN", preco: "450.00", mes_reajuste: null,
+    }));
+  });
+
+  it("recusa nome ou CNPJ no lugar do código e mostra o conflito da API", async () => {
+    const pedidos = simularApi({ "GET /api/v1/clientes": [200, LISTA], "POST /api/v1/contratos": [409, { detail: "já existe contrato com esse código" }] });
+    renderizar(<ProvedorDeCompetencia><Clientes /></ProvedorDeCompetencia>);
+    await userEvent.click(await screen.findByRole("button", { name: "Novo cliente" }));
+    const dialogo = await screen.findByRole("dialog");
+    await userEvent.type(within(dialogo).getByLabelText("Código do contrato"), "12345678000195");
+    await userEvent.type(within(dialogo).getByLabelText("Valor mensal"), "450");
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Cadastrar" }));
+    expect(await within(dialogo).findByRole("alert")).toHaveTextContent("Não use nome nem CNPJ");
+    expect(pedidos.some((p) => p.metodo === "POST")).toBe(false);
+    await userEvent.clear(within(dialogo).getByLabelText("Código do contrato"));
+    await userEvent.type(within(dialogo).getByLabelText("Código do contrato"), "C0001");
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Cadastrar" }));
+    await waitFor(() => expect(within(dialogo).getByRole("alert")).toHaveTextContent("já existe"));
+  });
 });

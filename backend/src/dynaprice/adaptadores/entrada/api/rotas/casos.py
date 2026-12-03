@@ -1,12 +1,15 @@
 from dataclasses import dataclass
 
 from dynaprice.aplicacao.casos_de_uso import (
+    AlterarPreco,
     BaixarLote,
+    CadastrarContrato,
     ConfigurarConector,
     ConsultarDiagnostico,
     ConsultarFicha,
     ConsultarPainel,
     ConsultarPainelDeChurn,
+    ConsultarPainelDeNegociacao,
     CotarServico,
     CriarRascunhoDePolitica,
     CriarVinculo,
@@ -21,6 +24,7 @@ from dynaprice.aplicacao.casos_de_uso import (
     ListarRecomendacoes,
     ProvisoriosAbaixoDoEsforco,
     PublicarPolitica,
+    RegistrarTentativa,
     ReproduzirCotacao,
     SimularRascunho,
     SolicitarExportacao,
@@ -56,5 +60,9 @@ class CasosDeUso:
     provisorios: ProvisoriosAbaixoDoEsforco
     listar_clientes: ListarClientes
     ficha: ConsultarFicha
+    alterar_preco: AlterarPreco
+    cadastrar_contrato: CadastrarContrato
+    registrar_tentativa: RegistrarTentativa
     painel_de_churn: ConsultarPainelDeChurn
+    painel_de_negociacao: ConsultarPainelDeNegociacao
     painel: ConsultarPainel

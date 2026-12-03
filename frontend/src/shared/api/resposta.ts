@@ -3,3 +3,7 @@ export function dadosOuErro<T>({ data, response }: { data?: T; response: Respons
   if (!response.ok || data === undefined) throw new Error(`Falha na API (${response.status})`);
   return data;
 }
+
+export function detalheDoErro(erro: unknown, padrao: string): string {
+  return (erro as { detail?: string } | undefined)?.detail ?? padrao;
+}

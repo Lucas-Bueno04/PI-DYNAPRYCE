@@ -89,11 +89,18 @@ class ExecutarExportacao:
         uow.lotes.gravar_arquivo(lote, arquivo, digesto, self._relogio.agora())
         for r in aprovadas:
             uow.recomendacoes.salvar(r.exportar(lote), r.versao)
-            contrato = uow.contratos.obter(r.contrato_id)
-            if contrato is not None:
-                uow.contratos.salvar(contrato.reajustar(r.preco_proposto))
+            self._reajustar(uow, r)
         uow.auditoria.registrar(
             "lote_exportado", {"lote": str(lote), "sha256": digesto, "itens": len(aprovadas)}
+        )
+
+    def _reajustar(self, uow: UnidadeDeTrabalho, r: Recomendacao) -> None:
+        contrato = uow.contratos.obter(r.contrato_id)
+        if contrato is None:
+            return
+        uow.contratos.salvar(contrato.reajustar(r.preco_proposto))
+        uow.movimentacoes.registrar(
+            r.reajuste_aplicado(contrato.preco_vigente, self._relogio.agora())
         )
 
     def _registrar_falha(

@@ -4,6 +4,12 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
+from dynaprice.adaptadores.entrada.api.rotas import negociacao
+from dynaprice.adaptadores.entrada.api.rotas.negociacao import (
+    RespostaMovimentacao,
+    movimentacao,
+    percentual,
+)
 from dynaprice.adaptadores.entrada.api.seguranca import Dependencias, PrincipalAtual, exige
 from dynaprice.aplicacao.autorizacao import Acao
 from dynaprice.aplicacao.casos_de_uso.carteira import LinhaDeCliente
@@ -12,6 +18,7 @@ from dynaprice.aplicacao.casos_de_uso.risco import Agrupamento
 from dynaprice.dominio.modelos import Competencia
 
 roteador = APIRouter(tags=["carteira"])
+roteador.include_router(negociacao.roteador)
 CompetenciaTexto = Annotated[str, Query(pattern=r"^\d{4}-\d{2}$")]
 
 
@@ -152,10 +159,12 @@ class RespostaFicha(BaseModel):
     meses: int | None
     historico: list[RespostaPontoDaFicha]
     recomendacoes: list[RespostaRecomendacaoDaFicha]
+    movimentacoes: list[RespostaMovimentacao]
 
 
 def _ficha(ficha: FichaDoCliente) -> RespostaFicha:
     return RespostaFicha(
+        movimentacoes=[movimentacao(m) for m in ficha.movimentacoes],
         cliente=_cliente(ficha.cliente),
         empresas=[
             RespostaEmpresaDoContrato(
@@ -225,10 +234,6 @@ class RespostaPainelDeChurn(BaseModel):
 
 def _centavos(valor: Decimal) -> str:
     return str(valor.quantize(Decimal("0.01")))
-
-
-def percentual(fracao: Decimal) -> str:
-    return str((fracao * 100).quantize(Decimal("0.1")))
 
 
 def _agrupamentos(grupos: tuple[Agrupamento, ...]) -> list[RespostaAgrupamento]:

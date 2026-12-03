@@ -40,6 +40,12 @@ from dynaprice.aplicacao.casos_de_uso.exportar_carteira import ExportarCarteira,
 from dynaprice.aplicacao.casos_de_uso.ficha import ConsultarFicha
 from dynaprice.aplicacao.casos_de_uso.gerar_relatorio import GerarRelatorioDoLaboratorio
 from dynaprice.aplicacao.casos_de_uso.importar import ImportarPlanilha
+from dynaprice.aplicacao.casos_de_uso.movimentacoes import (
+    AlterarPreco,
+    CadastrarContrato,
+    RegistrarTentativa,
+)
+from dynaprice.aplicacao.casos_de_uso.negociacao import ConsultarPainelDeNegociacao
 from dynaprice.aplicacao.casos_de_uso.politicas import CriarRascunhoDePolitica, PublicarPolitica
 from dynaprice.aplicacao.casos_de_uso.provisorios import (
     ProvisoriosAbaixoDoEsforco,
@@ -51,14 +57,17 @@ from dynaprice.aplicacao.casos_de_uso.vincular import CriarVinculo, ListarPenden
 __all__ = [
     "AgendarCiclo",
     "AjustarKappa",
+    "AlterarPreco",
     "Aprovar",
     "BaixarLote",
+    "CadastrarContrato",
     "Conciliar",
     "ConfigurarConector",
     "ConsultarDiagnostico",
     "ConsultarFicha",
     "ConsultarPainel",
     "ConsultarPainelDeChurn",
+    "ConsultarPainelDeNegociacao",
     "Cotacao",
     "CotarServico",
     "CriarRascunhoDePolitica",
@@ -83,6 +92,7 @@ __all__ = [
     "PublicarPolitica",
     "Recalibrar",
     "RecomendacaoDetalhada",
+    "RegistrarTentativa",
     "Rejeitar",
     "ReproduzirCotacao",
     "ResumoCarteira",

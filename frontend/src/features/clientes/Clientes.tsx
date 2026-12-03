@@ -1,14 +1,16 @@
-import { Badge, Card, Group, NativeSelect, Pagination, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Badge, Button, Card, Group, NativeSelect, Pagination, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
 import { api } from "../../shared/api/cliente";
 import { dadosOuErro } from "../../shared/api/resposta";
+import { useClaims } from "../../shared/api/sessao";
 import type { components } from "../../shared/api/esquema";
 import { moeda } from "../../shared/lib/formato";
 import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Carregando, Falha } from "../../shared/ui/Estados";
+import { NovoCliente } from "./NovoCliente";
 
 type Cliente = components["schemas"]["RespostaCliente"];
 type Ordem = "contrato" | "vigente" | "defasagem";
@@ -49,6 +51,8 @@ export function Clientes() {
   const [ordem, setOrdem] = useState<Ordem>("contrato");
   const [pagina, setPagina] = useState(1);
   const navegar = useNavigate();
+  const [cadastrando, setCadastrando] = useState(false);
+  const podeCadastrar = useClaims()?.roles.some((papel) => papel === "analisar" || papel === "administrar") ?? false;
 
   const { data, isError, isLoading } = useQuery({
     queryKey: ["clientes", competencia],
@@ -65,7 +69,10 @@ export function Clientes() {
 
   return (
     <Stack gap="lg">
-      <Cabecalho titulo="Clientes" descricao={`${visiveis.length} de ${data?.length ?? 0} contratos · ${rotuloDaCompetencia(competencia)}`} />
+      <Cabecalho titulo="Clientes" descricao={`${visiveis.length} de ${data?.length ?? 0} contratos · ${rotuloDaCompetencia(competencia)}`}>
+        {podeCadastrar && <Button onClick={() => setCadastrando(true)}>Novo cliente</Button>}
+      </Cabecalho>
+      {cadastrando && <NovoCliente aoFechar={() => setCadastrando(false)} />}
       <Card>
         <Group align="flex-end">
           <TextInput label="Buscar contrato" placeholder="Ex.: C0042" value={busca} onChange={(e) => reiniciar(setBusca)(e.target.value)} />

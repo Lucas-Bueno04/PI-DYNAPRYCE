@@ -69,6 +69,63 @@
         "title": "CorpoConector",
         "type": "object"
       },
+      "CorpoContrato": {
+        "additionalProperties": false,
+        "properties": {
+          "contrato_id": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$",
+            "title": "Contrato Id",
+            "type": "string"
+          },
+          "desde": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Desde",
+            "type": "string"
+          },
+          "empresa_id": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$",
+            "title": "Empresa Id",
+            "type": "string"
+          },
+          "mes_reajuste": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mes Reajuste"
+          },
+          "preco": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Preco"
+          },
+          "regime": {
+            "$ref": "#/components/schemas/Regime"
+          }
+        },
+        "required": [
+          "contrato_id",
+          "empresa_id",
+          "regime",
+          "preco",
+          "desde"
+        ],
+        "title": "CorpoContrato",
+        "type": "object"
+      },
       "CorpoCotacao": {
         "additionalProperties": false,
         "properties": {
@@ -304,6 +361,35 @@
         "title": "CorpoPapeis",
         "type": "object"
       },
+      "CorpoPreco": {
+        "additionalProperties": false,
+        "properties": {
+          "motivo": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Motivo",
+            "type": "string"
+          },
+          "preco": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Preco"
+          }
+        },
+        "required": [
+          "preco",
+          "motivo"
+        ],
+        "title": "CorpoPreco",
+        "type": "object"
+      },
       "CorpoRecuperarMfa": {
         "additionalProperties": false,
         "properties": {
@@ -371,6 +457,35 @@
           "referencia"
         ],
         "title": "CorpoSimulacao",
+        "type": "object"
+      },
+      "CorpoTentativa": {
+        "additionalProperties": false,
+        "properties": {
+          "observacao": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Observacao",
+            "type": "string"
+          },
+          "preco_proposto": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Preco Proposto"
+          }
+        },
+        "required": [
+          "preco_proposto",
+          "observacao"
+        ],
+        "title": "CorpoTentativa",
         "type": "object"
       },
       "CorpoVinculo": {
@@ -889,6 +1004,29 @@
         "title": "RespostaEntrar",
         "type": "object"
       },
+      "RespostaEtapa": {
+        "properties": {
+          "contratos": {
+            "title": "Contratos",
+            "type": "integer"
+          },
+          "estado": {
+            "title": "Estado",
+            "type": "string"
+          },
+          "ganho_mensal": {
+            "title": "Ganho Mensal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado",
+          "contratos",
+          "ganho_mensal"
+        ],
+        "title": "RespostaEtapa",
+        "type": "object"
+      },
       "RespostaFaixa": {
         "properties": {
           "contratos": {
@@ -944,6 +1082,13 @@
             ],
             "title": "Meses"
           },
+          "movimentacoes": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaMovimentacao"
+            },
+            "title": "Movimentacoes",
+            "type": "array"
+          },
           "recomendacoes": {
             "items": {
               "$ref": "#/components/schemas/RespostaRecomendacaoDaFicha"
@@ -958,7 +1103,8 @@
           "horas_por_departamento",
           "meses",
           "historico",
-          "recomendacoes"
+          "recomendacoes",
+          "movimentacoes"
         ],
         "title": "RespostaFicha",
         "type": "object"
@@ -986,6 +1132,78 @@
         "title": "RespostaImportacao",
         "type": "object"
       },
+      "RespostaItemDaFila": {
+        "properties": {
+          "aumento_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aumento Pct"
+          },
+          "cliente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cliente"
+          },
+          "contrato_id": {
+            "title": "Contrato Id",
+            "type": "string"
+          },
+          "efeito": {
+            "title": "Efeito",
+            "type": "string"
+          },
+          "estado": {
+            "title": "Estado",
+            "type": "string"
+          },
+          "ganho_mensal": {
+            "title": "Ganho Mensal",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "passos": {
+            "title": "Passos",
+            "type": "integer"
+          },
+          "preco_proposto": {
+            "title": "Preco Proposto",
+            "type": "string"
+          },
+          "preco_vigente": {
+            "title": "Preco Vigente",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "contrato_id",
+          "estado",
+          "efeito",
+          "preco_vigente",
+          "preco_proposto",
+          "aumento_pct",
+          "ganho_mensal",
+          "passos",
+          "cliente"
+        ],
+        "title": "RespostaItemDaFila",
+        "type": "object"
+      },
       "RespostaLote": {
         "properties": {
           "lote_id": {
@@ -1005,6 +1223,104 @@
           "lote_id"
         ],
         "title": "RespostaLote",
+        "type": "object"
+      },
+      "RespostaMesDeEfeito": {
+        "properties": {
+          "contratos": {
+            "title": "Contratos",
+            "type": "integer"
+          },
+          "efeito": {
+            "title": "Efeito",
+            "type": "string"
+          },
+          "ganho_mensal": {
+            "title": "Ganho Mensal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "efeito",
+          "contratos",
+          "ganho_mensal"
+        ],
+        "title": "RespostaMesDeEfeito",
+        "type": "object"
+      },
+      "RespostaMotivo": {
+        "properties": {
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          },
+          "vezes": {
+            "title": "Vezes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "motivo",
+          "vezes"
+        ],
+        "title": "RespostaMotivo",
+        "type": "object"
+      },
+      "RespostaMovimentacao": {
+        "properties": {
+          "contrato_id": {
+            "title": "Contrato Id",
+            "type": "string"
+          },
+          "observacao": {
+            "title": "Observacao",
+            "type": "string"
+          },
+          "preco_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preco Anterior"
+          },
+          "preco_novo": {
+            "title": "Preco Novo",
+            "type": "string"
+          },
+          "registrada_em": {
+            "title": "Registrada Em",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "variacao_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variacao Pct"
+          }
+        },
+        "required": [
+          "contrato_id",
+          "tipo",
+          "preco_anterior",
+          "preco_novo",
+          "variacao_pct",
+          "observacao",
+          "registrada_em"
+        ],
+        "title": "RespostaMovimentacao",
         "type": "object"
       },
       "RespostaPainel": {
@@ -1176,6 +1492,66 @@
           "cobranca_interrompida"
         ],
         "title": "RespostaPainelDeChurn",
+        "type": "object"
+      },
+      "RespostaPainelDeNegociacao": {
+        "properties": {
+          "calendario": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaMesDeEfeito"
+            },
+            "title": "Calendario",
+            "type": "array"
+          },
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaEtapa"
+            },
+            "title": "Etapas",
+            "type": "array"
+          },
+          "fila": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaItemDaFila"
+            },
+            "title": "Fila",
+            "type": "array"
+          },
+          "motivos_de_recusa": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaMotivo"
+            },
+            "title": "Motivos De Recusa",
+            "type": "array"
+          },
+          "movimentacoes": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaMovimentacao"
+            },
+            "title": "Movimentacoes",
+            "type": "array"
+          },
+          "taxa_de_aceite_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxa De Aceite Pct"
+          }
+        },
+        "required": [
+          "etapas",
+          "taxa_de_aceite_pct",
+          "calendario",
+          "motivos_de_recusa",
+          "fila",
+          "movimentacoes"
+        ],
+        "title": "RespostaPainelDeNegociacao",
         "type": "object"
       },
       "RespostaPolitica": {
@@ -2444,6 +2820,151 @@
         "x-papel": "gerir_conectores"
       }
     },
+    "/api/v1/contratos": {
+      "post": {
+        "operationId": "cadastrar_contrato_api_v1_contratos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoContrato"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cadastrar Contrato",
+        "tags": [
+          "carteira",
+          "negociacao"
+        ],
+        "x-papel": "gerir_vinculos"
+      }
+    },
+    "/api/v1/contratos/{contrato_id}/preco": {
+      "post": {
+        "operationId": "alterar_preco_api_v1_contratos__contrato_id__preco_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contrato_id",
+            "required": true,
+            "schema": {
+              "title": "Contrato Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoPreco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alterar Preco",
+        "tags": [
+          "carteira",
+          "negociacao"
+        ],
+        "x-papel": "decidir_recomendacao"
+      }
+    },
+    "/api/v1/contratos/{contrato_id}/tentativas": {
+      "post": {
+        "operationId": "registrar_tentativa_api_v1_contratos__contrato_id__tentativas_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contrato_id",
+            "required": true,
+            "schema": {
+              "title": "Contrato Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoTentativa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Registrar Tentativa",
+        "tags": [
+          "carteira",
+          "negociacao"
+        ],
+        "x-papel": "registrar_negociacao"
+      }
+    },
     "/api/v1/cotacoes": {
       "post": {
         "operationId": "cotar_api_v1_cotacoes_post",
@@ -3007,6 +3528,34 @@
         "summary": "Painel De Churn",
         "tags": [
           "carteira"
+        ],
+        "x-papel": "ver_carteira"
+      }
+    },
+    "/api/v1/paineis/negociacao": {
+      "get": {
+        "operationId": "painel_de_negociacao_api_v1_paineis_negociacao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaPainelDeNegociacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Painel De Negociacao",
+        "tags": [
+          "carteira",
+          "negociacao"
         ],
         "x-papel": "ver_carteira"
       }

@@ -81,6 +81,10 @@ class Contrato:
         """Preço aprovado passa a vigorar e deixa de ser provisório (seção 6.7)."""
         return replace(self, preco_vigente=novo_preco, provisorio=False)
 
+    def renegociar(self, novo_preco: Dinheiro) -> Contrato:
+        """Preço combinado fora do ciclo de recomendação: o estado provisório não muda."""
+        return replace(self, preco_vigente=novo_preco)
+
 
 @dataclass(frozen=True, slots=True)
 class Direcionadores:

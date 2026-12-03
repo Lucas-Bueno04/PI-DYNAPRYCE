@@ -24,6 +24,7 @@ from dynaprice.aplicacao.portas.persistencia_preco import (
     Retencao,
 )
 from dynaprice.dominio.modelos import Contrato, Empresa, Vinculo
+from dynaprice.dominio.modelos.movimentacao import MovimentacaoDePreco
 
 
 class RepositorioDeContratos(Protocol):
@@ -46,6 +47,16 @@ class RepositorioDeVinculos(Protocol):
     def listar(self) -> Sequence[Vinculo]: ...
 
     def salvar(self, vinculo: Vinculo) -> None: ...
+
+
+class RepositorioDeMovimentacoes(Protocol):
+    def registrar(self, movimentacao: MovimentacaoDePreco) -> None: ...
+
+    def do_contrato(self, contrato_id: str) -> Sequence[MovimentacaoDePreco]:
+        """Da mais recente para a mais antiga."""
+        ...
+
+    def recentes(self, limite: int) -> Sequence[MovimentacaoDePreco]: ...
 
 
 class TrilhaDeAuditoria(Protocol):
@@ -142,6 +153,9 @@ class UnidadeDeTrabalho(Protocol):
 
     @property
     def lotes(self) -> RepositorioDeLotes: ...
+
+    @property
+    def movimentacoes(self) -> RepositorioDeMovimentacoes: ...
 
     @property
     def extracoes(self) -> RepositorioDeExtracoes: ...
