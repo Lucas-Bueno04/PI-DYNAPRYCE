@@ -1,11 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Badge, Button, Group, NativeSelect, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Badge, Button, Card, Group, NativeSelect, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api } from "../../shared/api/cliente";
 import { moeda, percentual } from "../../shared/lib/formato";
 import { Falha } from "../../shared/ui/Estados";
+import { Kpi } from "../../shared/ui/Kpi";
 
 const REGIMES = [
   { value: "MEI", label: "MEI" },
@@ -61,22 +62,22 @@ function mensagemDeErro(status: number): string {
 function Painel({ resultado }: { resultado: Resultado }) {
   const d = resultado.decomposicao;
   return (
-    <Stack data-testid="cotacao">
-      <Group>
-        <Title order={3}>{moeda(resultado.preco)}</Title>
-        <Badge color={resultado.provisorio ? "yellow" : "green"}>
+    <Card data-testid="cotacao">
+      <Group gap="sm" align="baseline">
+        <Text className="indicador">{moeda(resultado.preco)}</Text>
+        <Badge variant="light" color={resultado.provisorio ? "yellow" : "musgo"}>
           {resultado.provisorio ? "Provisório" : "Definitivo"}
         </Badge>
-        <Text c="dimmed">política v{resultado.politica_versao}</Text>
+        <Text size="sm" c="dimmed">política v{resultado.politica_versao}</Text>
       </Group>
-      <Text>{d.motivo}</Text>
-      <SimpleGrid cols={{ base: 2, md: 4 }}>
-        <Text>Piso do regime: {moeda(d.piso)}</Text>
-        <Text>Base pelo esforço: {moeda(d.base_propria)}</Text>
-        <Text>Credibilidade Z: {percentual(d.credibilidade_z)}</Text>
-        <Text>κ: {d.kappa}</Text>
+      <Text mt="sm">{d.motivo}</Text>
+      <SimpleGrid className="livro" cols={{ base: 2, sm: 4 }} mt="lg">
+        <Kpi rotulo="Piso do regime" valor={moeda(d.piso)} />
+        <Kpi rotulo="Base pelo esforço" valor={moeda(d.base_propria)} />
+        <Kpi rotulo="Credibilidade Z" valor={percentual(d.credibilidade_z)} />
+        <Kpi rotulo="κ" valor={d.kappa} />
       </SimpleGrid>
-    </Stack>
+    </Card>
   );
 }
 
@@ -98,10 +99,14 @@ export function Cotacao() {
   }
 
   return (
-    <Stack>
-      <Title order={2}>Cotação</Title>
-      <form onSubmit={(e) => void handleSubmit(cotar)(e)} noValidate>
-        <Stack maw={420}>
+    <Stack gap="lg">
+      <div>
+        <Title order={2}>Cotação</Title>
+        <Text c="dimmed">Preço de entrada para um cliente novo, pela política publicada.</Text>
+      </div>
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+      <Card component="form" onSubmit={(e) => void handleSubmit(cotar)(e)} noValidate>
+        <Stack>
           <NativeSelect
             label="Regime tributário"
             data={[{ value: "", label: "Selecione" }, ...REGIMES]}
@@ -113,9 +118,15 @@ export function Cotacao() {
           <TextInput label="κ (opcional)" inputMode="decimal" error={erros.kappa?.message} {...register("kappa")} />
           <Button type="submit">Cotar</Button>
         </Stack>
-      </form>
-      {erro && <Falha>{erro}</Falha>}
-      {resultado && <Painel resultado={resultado} />}
+      </Card>
+      <Stack>
+        {erro && <Falha>{erro}</Falha>}
+        {resultado && <Painel resultado={resultado} />}
+        {!erro && !resultado && (
+          <div className="vazio">O preço proposto aparece aqui, com o piso, a base pelo esforço e o κ que levaram a ele.</div>
+        )}
+      </Stack>
+      </SimpleGrid>
     </Stack>
   );
 }

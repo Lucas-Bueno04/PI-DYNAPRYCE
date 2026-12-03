@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Anchor, Button, Code, Container, List, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Anchor, Box, Button, Code, List, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import { api } from "../../shared/api/cliente";
 import { definirAcesso } from "../../shared/api/sessao";
 import { Falha } from "../../shared/ui/Estados";
+import { Folha } from "./Folha";
 
 const esquema = z.object({ email: z.string().min(1), senha: z.string().min(1) });
 type Credenciais = z.infer<typeof esquema>;
@@ -93,48 +94,76 @@ export function Entrar() {
   }
 
   const campoDoCodigo = (
-    <TextInput label="Código TOTP" value={codigo} onChange={(e) => setCodigo(e.target.value)} autoComplete="one-time-code" />
+    <TextInput
+      label="Código TOTP" value={codigo} onChange={(e) => setCodigo(e.target.value)}
+      autoComplete="one-time-code" inputMode="numeric" size="md" data-autofocus
+      styles={{ input: { letterSpacing: "0.35em", fontFamily: "var(--mantine-font-family-monospace)" } }}
+    />
   );
 
+  function aoEnviar(acao: () => Promise<void>) {
+    return (evento: React.FormEvent) => {
+      evento.preventDefault();
+      void acao();
+    };
+  }
+
   return (
-    <Container size={420} py="xl">
-      <Stack>
-        <Title order={2}>DynaPrice</Title>
-        {erro && <Falha>{erro}</Falha>}
-        {etapa.nome === "senha" && (
-          <form onSubmit={formulario.handleSubmit(enviarSenha)}>
-            <Stack>
-              <TextInput label="E-mail" type="email" autoComplete="username" {...formulario.register("email")} />
-              <PasswordInput label="Senha" autoComplete="current-password" {...formulario.register("senha")} />
-              <Button type="submit">Entrar</Button>
-              {disponivel.data && (
-                <Anchor href="/api/v1/auth/oidc/entrar">Entrar com o provedor da empresa</Anchor>
-              )}
-            </Stack>
-          </form>
-        )}
-        {etapa.nome === "totp" && (
-          <>
-            {campoDoCodigo}
-            <Button onClick={() => void enviarTotp(etapa.desafio)}>Confirmar</Button>
-          </>
-        )}
-        {etapa.nome === "cadastro" && (
-          <>
-            <Text>Cadastre este segredo no seu aplicativo autenticador:</Text>
-            <Code block>{etapa.segredo}</Code>
-            {campoDoCodigo}
-            <Button onClick={() => void confirmarCadastro(etapa.desafio)}>Confirmar</Button>
-          </>
-        )}
-        {etapa.nome === "codigos" && (
-          <>
-            <Text>Guarde estes códigos de recuperação. Eles não serão mostrados de novo.</Text>
-            <List>{etapa.codigos.map((c) => <List.Item key={c}>{c}</List.Item>)}</List>
-            <Button onClick={() => void navegar("/")}>Já guardei</Button>
-          </>
-        )}
-      </Stack>
-    </Container>
+    <Folha>
+      {erro && <Box mb="md"><Falha>{erro}</Falha></Box>}
+      {etapa.nome === "senha" && (
+        <Stack component="form" gap="md" onSubmit={formulario.handleSubmit(enviarSenha)}>
+          <div>
+            <Title order={2}>Entrar</Title>
+            <Text c="dimmed" mt={4}>Acesse a carteira do seu escritório.</Text>
+          </div>
+          <TextInput label="E-mail" type="email" size="md" autoComplete="username" {...formulario.register("email")} />
+          <PasswordInput label="Senha" size="md" autoComplete="current-password" {...formulario.register("senha")} />
+          <Button type="submit" size="md" mt="xs" loading={formulario.formState.isSubmitting}>Entrar</Button>
+          {disponivel.data && (
+            <Anchor href="/api/v1/auth/oidc/entrar" ta="center" size="sm">Entrar com o provedor da empresa</Anchor>
+          )}
+          <Text size="sm" c="dimmed" mt="lg">
+            Esqueceu a senha? Peça ao administrador do escritório um link de redefinição.
+          </Text>
+        </Stack>
+      )}
+      {etapa.nome === "totp" && (
+        <Stack component="form" gap="md" onSubmit={aoEnviar(() => enviarTotp(etapa.desafio))}>
+          <div>
+            <Title order={2}>Código de verificação</Title>
+            <Text c="dimmed" mt={4}>Abra o aplicativo autenticador e digite o código de 6 dígitos.</Text>
+          </div>
+          {campoDoCodigo}
+          <Button type="submit" size="md">Confirmar</Button>
+          <Button variant="subtle" color="gray" onClick={() => setEtapa({ nome: "senha" })}>Voltar</Button>
+        </Stack>
+      )}
+      {etapa.nome === "cadastro" && (
+        <Stack component="form" gap="md" onSubmit={aoEnviar(() => confirmarCadastro(etapa.desafio))}>
+          <div>
+            <Title order={2}>Proteja sua conta</Title>
+            <Text c="dimmed" mt={4}>Seu papel exige verificação em duas etapas.</Text>
+          </div>
+          <List type="ordered" spacing="xs">
+            <List.Item>Abra um aplicativo autenticador no celular.</List.Item>
+            <List.Item>Adicione uma conta com esta chave:</List.Item>
+          </List>
+          <Code block>{etapa.segredo}</Code>
+          {campoDoCodigo}
+          <Button type="submit" size="md">Confirmar</Button>
+        </Stack>
+      )}
+      {etapa.nome === "codigos" && (
+        <Stack gap="md">
+          <div>
+            <Title order={2}>Códigos de recuperação</Title>
+            <Text c="dimmed" mt={4}>Guarde em lugar seguro. Cada um vale uma vez, e eles não serão mostrados de novo.</Text>
+          </div>
+          <div className="recibo">{etapa.codigos.map((c) => <span key={c}>{c}</span>)}</div>
+          <Button size="md" onClick={() => void navegar("/")}>Já guardei</Button>
+        </Stack>
+      )}
+    </Folha>
   );
 }

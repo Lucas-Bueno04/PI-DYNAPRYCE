@@ -1,8 +1,9 @@
-import { Button, Container, PasswordInput, Stack, Title } from "@mantine/core";
+import { Button, PasswordInput, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { api } from "../../shared/api/cliente";
 import { Falha } from "../../shared/ui/Estados";
+import { Folha } from "./Folha";
 
 export function Redefinir() {
   const [parametros] = useSearchParams();
@@ -10,7 +11,8 @@ export function Redefinir() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
 
-  async function enviar() {
+  async function enviar(evento: React.FormEvent) {
+    evento.preventDefault();
     const token = parametros.get("token") ?? "";
     const { response } = await api.POST("/api/v1/auth/redefinir", {
       body: { token, nova_senha: senha },
@@ -20,13 +22,16 @@ export function Redefinir() {
   }
 
   return (
-    <Container size={420} py="xl">
-      <Stack>
-        <Title order={2}>Nova senha</Title>
+    <Folha>
+      <Stack component="form" gap="md" onSubmit={(e) => void enviar(e)}>
+        <div>
+          <Title order={2}>Nova senha</Title>
+          <Text c="dimmed" mt={4}>Use ao menos 12 caracteres.</Text>
+        </div>
         {erro && <Falha>{erro}</Falha>}
-        <PasswordInput label="Nova senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
-        <Button onClick={() => void enviar()}>Redefinir</Button>
+        <PasswordInput label="Nova senha" size="md" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <Button type="submit" size="md">Redefinir</Button>
       </Stack>
-    </Container>
+    </Folha>
   );
 }

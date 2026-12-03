@@ -58,7 +58,7 @@ export function Usuarios() {
     <Stack>
       <div><Title order={2}>Usuários</Title><Text c="dimmed">Quem acessa o escritório e com quais papéis. Aprovar e administrar exigem MFA.</Text></div>
       {erro && <Falha>{erro}</Falha>}
-      {link && <Alert color="indigo" title="Link de uso único (30 minutos)"><Code>/redefinir?token={link}</Code></Alert>}
+      {link && <Alert color="tinta" title="Link de uso único (30 minutos)"><Code>/redefinir?token={link}</Code></Alert>}
       <Card p={0}>
         <Table.ScrollContainer minWidth={720}>
           <Table>
@@ -75,7 +75,7 @@ export function Usuarios() {
                   <Table.Td>
                     <Group gap="xs" wrap="nowrap">
                       <Button size="xs" variant="default" onClick={() => void gerarLink(u.id)}>Gerar link</Button>
-                      {u.ativo && <Button size="xs" variant="light" color="red" onClick={() => void desativar(u.id)}>Desativar</Button>}
+                      {u.ativo && <Button size="xs" variant="light" color="carimbo" onClick={() => void desativar(u.id)}>Desativar</Button>}
                     </Group>
                   </Table.Td>
                 </Table.Tr>

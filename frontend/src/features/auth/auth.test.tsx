@@ -111,6 +111,27 @@ describe("login", () => {
     expect(pedidos.at(-1)?.corpo).toEqual({ desafio: "d1", codigo: "123456" });
   });
 
+  it("envia o TOTP com Enter", async () => {
+    simularApi({
+      "POST /api/v1/auth/entrar": [200, { desafio: "d1" }],
+      "POST /api/v1/auth/mfa": [200, TOKENS],
+    });
+    telaDeEntrar();
+    await preencherLogin();
+    await userEvent.type(await screen.findByLabelText("Código TOTP"), "123456{Enter}");
+    await screen.findByText("início");
+  });
+
+  it("volta da etapa do TOTP para o login", async () => {
+    simularApi({ "POST /api/v1/auth/entrar": [200, { desafio: "d1" }] });
+    telaDeEntrar();
+    await preencherLogin();
+    await screen.findByLabelText("Código TOTP");
+    await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByLabelText("E-mail")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Código TOTP")).toBeNull();
+  });
+
   it("cadastra o MFA e mostra os códigos de recuperação uma vez", async () => {
     simularApi({
       "POST /api/v1/auth/entrar": [200, { desafio: "d1", cadastro_mfa_requerido: true }],

@@ -77,7 +77,7 @@ export function Detalhe({ item, aoFechar, aoDecidir }: Propriedades) {
           <Button variant="default" onClick={() => void decidir({ acao: "ajustar", kappa, justificativa } as Omit<Decisao, "versao">)}>Ajustar κ</Button>
         </Group>
         <Textarea label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-        <Button color="red" variant="light" onClick={rejeitar}>Rejeitar</Button>
+        <Button color="carimbo" variant="light" onClick={rejeitar}>Rejeitar</Button>
       </Stack>
     </Modal>
   );

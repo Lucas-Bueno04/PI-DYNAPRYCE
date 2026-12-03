@@ -17,10 +17,10 @@ const MESES = ["", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set"
 function situacao(c: Cliente): { rotulo: string; cor: string } {
   if (c.defasagem_pct === null) return { rotulo: "Sem alvo", cor: "gray" };
   const d = Number(c.defasagem_pct);
-  if (d < -15) return { rotulo: "Muito abaixo", cor: "red" };
-  if (d < -5) return { rotulo: "Abaixo", cor: "orange" };
-  if (d <= 5) return { rotulo: "No alvo", cor: "teal" };
-  return { rotulo: "Acima", cor: "blue" };
+  if (d < -15) return { rotulo: "Muito abaixo", cor: "carimbo" };
+  if (d < -5) return { rotulo: "Abaixo", cor: "yellow" };
+  if (d <= 5) return { rotulo: "No alvo", cor: "musgo" };
+  return { rotulo: "Acima", cor: "tinta" };
 }
 
 function filtrar(lista: Cliente[], busca: string, regime: string, faixa: string): Cliente[] {
@@ -51,7 +51,7 @@ function Detalhe({ cliente, aoFechar }: { cliente: Cliente | null; aoFechar: () 
         <Stack>
           <Group>
             <Badge color={situacao(cliente).cor}>{situacao(cliente).rotulo}</Badge>
-            {cliente.provisorio && <Badge variant="outline" color="grape">Provisório</Badge>}
+            {cliente.provisorio && <Badge variant="outline" color="gray">Provisório</Badge>}
             {cliente.recomendacao && <Badge variant="light">Recomendação {cliente.recomendacao}</Badge>}
           </Group>
           <SimpleGrid cols={2}>
@@ -121,7 +121,7 @@ export function Clientes() {
             <Table.Tbody>
               {fatia.map((c) => (
                 <Table.Tr key={c.contrato_id} style={{ cursor: "pointer" }} onClick={() => setAberto(c)}>
-                  <Table.Td fw={600}>{c.contrato_id}{c.provisorio && <Badge ml="xs" size="xs" variant="outline" color="grape">prov.</Badge>}</Table.Td>
+                  <Table.Td fw={600}>{c.contrato_id}{c.provisorio && <Badge ml="xs" size="xs" variant="outline" color="gray">prov.</Badge>}</Table.Td>
                   <Table.Td>{c.regime ?? "—"}</Table.Td>
                   <Table.Td>{c.empresas}</Table.Td>
                   <Table.Td>{moeda(c.preco_vigente)}</Table.Td>

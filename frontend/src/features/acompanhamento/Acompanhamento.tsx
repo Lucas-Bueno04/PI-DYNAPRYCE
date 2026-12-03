@@ -11,7 +11,7 @@ import { Carregando, Falha } from "../../shared/ui/Estados";
 
 type Divergencia = components["schemas"]["RespostaDivergencia"];
 
-const COR: Record<string, string> = { aberta: "red", justificada: "yellow", resolvida: "teal" };
+const COR: Record<string, string> = { aberta: "carimbo", justificada: "yellow", resolvida: "musgo" };
 const TEXTO_DO_ALERTA: Record<string, string> = {
   indice_ausente: "Índice de inflação ausente na janela",
   recomendacao_nao_exportada: "Recomendação aprovada ainda não exportada",

@@ -1,11 +1,11 @@
 import { Button, Group, SimpleGrid, Stack, Text, Textarea, Title } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import ReactECharts from "echarts-for-react";
 import { useEffect, useState } from "react";
 import { api } from "../../shared/api/cliente";
 import { consultaDasPoliticas } from "../../shared/api/consultas";
 import { moeda, numero, percentual } from "../../shared/lib/formato";
 import { Falha } from "../../shared/ui/Estados";
+import { Grafico } from "../../shared/ui/Grafico";
 
 interface Resultado {
   contratos: number;
@@ -97,8 +97,8 @@ export function Laboratorio({ referencia }: { referencia: string }) {
             <Text>Ciclos até o alvo (mediana): {numero(resultado.ciclos_mediana)}</Text>
             <Text>Ciclos até o alvo (máximo): {resultado.ciclos_maximo}</Text>
           </SimpleGrid>
-          <ReactECharts
-            option={{
+          <Grafico
+            opcao={{
               xAxis: { type: "category", data: ["Vigente", "Ciclo 1", "Alvo"] },
               yAxis: { type: "value" },
               series: [{ type: "bar", data: [resultado.receita_vigente, resultado.receita_ciclo_1, resultado.receita_alvo].map(Number) }],

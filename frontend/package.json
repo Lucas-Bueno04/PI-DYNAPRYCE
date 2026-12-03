@@ -14,6 +14,8 @@
     "verificar:api": "openapi-typescript openapi.json -o /tmp/dynaprice-esquema.d.ts && diff /tmp/dynaprice-esquema.d.ts src/shared/api/esquema.d.ts"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0",
     "@hookform/resolvers": "7.0.5",
     "@mantine/core": "9.8.0",
     "@mantine/hooks": "9.8.0",

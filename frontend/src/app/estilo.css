@@ -1,0 +1,193 @@
+:root {
+  --papel: #f4eee2;
+  --papel-claro: #fcf9f3;
+  --tinta: #1e2430;
+  --linha: #e2d9c6;
+  --carimbo: #b8441b;
+  --grao: 0.07;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-mantine-color-scheme="dark"] {
+  --papel: #15171b;
+  --papel-claro: #1c1f24;
+  --tinta: #e8e2d4;
+  --linha: #2e3036;
+  --carimbo: #e19374;
+  --grao: 0.04;
+}
+
+[data-mantine-color-scheme] {
+  --mantine-color-body: var(--papel-claro);
+  --mantine-color-text: var(--tinta);
+  --mantine-color-default-border: var(--linha);
+}
+
+body {
+  background-color: var(--papel);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--grao);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+#raiz {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--carimbo) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--carimbo);
+  outline-offset: 2px;
+}
+
+.mantine-Title-root {
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  letter-spacing: -0.01em;
+}
+
+.mantine-AppShell-main .mantine-Title-root[data-order="2"] {
+  width: fit-content;
+  position: relative;
+  padding-bottom: 6px;
+}
+
+.mantine-AppShell-main .mantine-Title-root[data-order="2"]::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  bottom: -2px;
+  width: min(2.8em, 100%);
+  height: 9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7c18-3 41-5 63-4 17 0 34 1 52-2' fill='none' stroke='%23b8441b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  transform: rotate(-1.2deg);
+  transform-origin: left;
+  animation: risco 700ms var(--curva) 120ms both;
+}
+
+.mantine-AppShell-header,
+.mantine-AppShell-navbar {
+  background-color: color-mix(in srgb, var(--papel) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+@media (min-width: 48em) {
+  .mantine-AppShell-main {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--carimbo) 30%, transparent), color-mix(in srgb, var(--carimbo) 30%, transparent)),
+      linear-gradient(color-mix(in srgb, var(--carimbo) 18%, transparent), color-mix(in srgb, var(--carimbo) 18%, transparent));
+    background-size: 1px 100%, 1px 100%;
+    background-position: calc(var(--app-shell-navbar-offset, 0px) + 10px) 0, calc(var(--app-shell-navbar-offset, 0px) + 14px) 0;
+    background-repeat: no-repeat;
+  }
+}
+
+.marca {
+  color: var(--mantine-color-tinta-9);
+  flex: none;
+}
+
+[data-mantine-color-scheme="dark"] .marca {
+  color: var(--tinta);
+}
+
+.marca-nome {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  line-height: 1;
+}
+
+.marca-nome em {
+  font-weight: 420;
+  margin-left: 0.04em;
+}
+
+.grupo-titulo {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--mantine-color-dimmed);
+  padding: 0 12px;
+}
+
+.mantine-NavLink-root {
+  border-radius: 4px;
+  background-repeat: no-repeat;
+  background-position: 6px 62%;
+  background-size: 0% 62%;
+  transition: background-size 380ms var(--curva), color 200ms;
+}
+
+.mantine-NavLink-root[data-active] {
+  color: var(--tinta);
+  font-weight: 600;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M3 6c40-3 110-4 192-1 3 4 2 10-1 14-66 3-130 2-189 1-4-4-5-10-2-14z' fill='%23b8441b' fill-opacity='.17'/%3E%3C/svg%3E");
+  background-size: calc(100% - 12px) 62%;
+}
+
+.mantine-NavLink-root[data-active]:hover {
+  background-color: transparent;
+}
+
+.folha > * > * {
+  animation: surgir 460ms var(--curva) both;
+}
+
+.folha > * > :nth-child(2) { animation-delay: 50ms; }
+.folha > * > :nth-child(3) { animation-delay: 100ms; }
+.folha > * > :nth-child(4) { animation-delay: 150ms; }
+.folha > * > :nth-child(n + 5) { animation-delay: 200ms; }
+
+.indicador {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variation-settings: "SOFT" 40;
+}
+
+.vazio {
+  border: 1.5px dashed var(--linha);
+  border-radius: 6px;
+  padding: var(--mantine-spacing-xl);
+  color: var(--mantine-color-dimmed);
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-style: italic;
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes risco {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.livro > * {
+  border-left: 1px solid var(--linha);
+  padding-left: var(--mantine-spacing-md);
+}

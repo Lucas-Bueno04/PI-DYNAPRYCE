@@ -1,5 +1,5 @@
 import {
-  ActionIcon, AppShell, Avatar, Badge, Burger, Group, Menu, NativeSelect, NavLink, ScrollArea, Stack, Text, Title,
+  ActionIcon, AppShell, Avatar, Burger, Group, Menu, NativeSelect, NavLink, ScrollArea, Stack, Text,
   useComputedColorScheme, useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
@@ -9,6 +9,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { api } from "../shared/api/cliente";
 import { consultaDoPainel } from "../shared/api/consultas";
 import { limparSessao, useClaims } from "../shared/api/sessao";
+import { Marca } from "../shared/ui/Marca";
 import { rotuloDaCompetencia, useCompetencia } from "./competencia";
 
 interface Item { para: string; rotulo: string }
@@ -41,6 +42,21 @@ function grupos(administra: boolean): Grupo[] {
   ];
 }
 
+function IconeDoTema({ escuro }: { escuro: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      {escuro ? (
+        <>
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.6v2.2M12 19.3v2.1M4.4 4.6l1.6 1.5M18.1 18l1.5 1.4M2.6 12.2h2.2M19.3 11.9h2.1M4.5 19.5 6 18M18 6l1.6-1.6" />
+        </>
+      ) : (
+        <path d="M19.6 14.8A8 8 0 0 1 9.1 4.3a8.1 8.1 0 1 0 10.5 10.5Z" />
+      )}
+    </svg>
+  );
+}
+
 /** Se a competência escolhida não tem honorários, vai para a mais recente que tem. */
 function useCompetenciaComDados() {
   const { competencia, definir } = useCompetencia();
@@ -71,31 +87,34 @@ export function Moldura() {
   }
 
   return (
-    <AppShell header={{ height: 60 }} navbar={{ width: 250, breakpoint: "sm", collapsed: { mobile: !aberto } }} padding="lg">
+    <AppShell header={{ height: 62 }} navbar={{ width: 240, breakpoint: "sm", collapsed: { mobile: !aberto } }} padding="lg">
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             <Burger opened={aberto} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Abrir menu" />
-            <Title order={3} c="indigo">DynaPrice</Title>
-            <Badge variant="light" visibleFrom="sm">Precificação dinâmica</Badge>
+            <Group renderRoot={(props) => <Link to="/" {...props} />} gap={8} wrap="nowrap" c="inherit" td="none" aria-label="DynaPrice, início">
+              <Marca tamanho={30} />
+              <Text component="span" className="marca-nome" visibleFrom="xs">Dyna<em>Price</em></Text>
+            </Group>
           </Group>
           <Group gap="sm" wrap="nowrap">
             <NativeSelect
               aria-label="Competência"
               size="xs"
+              w={118}
               value={competencia}
               onChange={(e) => definir(e.target.value)}
               data={opcoes.map((c) => ({ value: c, label: rotuloDaCompetencia(c) }))}
             />
             <ActionIcon
-              variant="default" size="lg" aria-label="Alternar tema"
+              variant="subtle" color="gray" size="lg" aria-label="Alternar tema"
               onClick={() => setColorScheme(esquema === "dark" ? "light" : "dark")}
             >
-              {esquema === "dark" ? "☀" : "☾"}
+              <IconeDoTema escuro={esquema === "dark"} />
             </ActionIcon>
             <Menu position="bottom-end" width={220}>
               <Menu.Target>
-                <ActionIcon variant="subtle" size="lg" radius="xl" aria-label="Conta"><Avatar size="sm" color="indigo" /></ActionIcon>
+                <ActionIcon variant="subtle" size="lg" radius="xl" aria-label="Conta"><Avatar size="sm" color="tinta" /></ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>Papéis: {claims?.roles.join(", ") || "—"}</Menu.Label>
@@ -110,7 +129,7 @@ export function Moldura() {
           <Stack gap="md">
             {grupos(Boolean(claims?.roles.includes("administrar"))).map((grupo) => (
               <Stack key={grupo.titulo} gap={2}>
-                <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="xs">{grupo.titulo}</Text>
+                <Text className="grupo-titulo">{grupo.titulo}</Text>
                 {grupo.itens.map((item) => (
                   <NavLink key={item.para} component={Link} to={item.para} label={item.rotulo} active={ativo(item.para)} onClick={close} />
                 ))}
@@ -119,7 +138,7 @@ export function Moldura() {
           </Stack>
         </ScrollArea>
       </AppShell.Navbar>
-      <AppShell.Main><Outlet /></AppShell.Main>
+      <AppShell.Main><div key={pathname} className="folha"><Outlet /></div></AppShell.Main>
     </AppShell>
   );
 }

@@ -32,7 +32,7 @@ export function Politicas() {
       {rascunho && (
         <>
           <Title order={3}>Rascunho v{rascunho.versao}</Title>
-          {rascunho.portao_aceite === false && <Alert color="red">Portão de aceite reprovado: as equações novas erram mais que as vigentes.</Alert>}
+          {rascunho.portao_aceite === false && <Alert color="carimbo">Portão de aceite reprovado: as equações novas erram mais que as vigentes.</Alert>}
           <Table>
             <Table.Thead><Table.Tr><Table.Th>Campo</Table.Th><Table.Th>Publicada</Table.Th><Table.Th>Rascunho</Table.Th></Table.Tr></Table.Thead>
             <Table.Tbody>
