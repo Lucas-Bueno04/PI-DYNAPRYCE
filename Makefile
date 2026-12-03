@@ -3,7 +3,8 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# Configuração: pode ser trocada na linha de comando (make dev API_PORTA=8001)
+# Configuração: troque na linha de comando ou em config.local.mk (ignorado pelo git)
+-include config.local.mk
 DYNAPRICE_VERSAO  ?= dev
 DYNAPRICE_ORIGEM  ?= https://localhost:8443
 DYNAPRICE_PG_PORTA ?= 5432
@@ -38,7 +39,7 @@ help: ## Lista os alvos
 # Setup e instalação
 .PHONY: setup check-tools install install-backend install-frontend secrets
 setup: check-tools install secrets ## Primeira vez: confere ferramentas, instala dependências, gera segredos de DEV
-	@echo "Pronto. Rode 'make dev' (desenvolvimento) ou veja 'make help'."
+	@echo "Pronto. Rode 'make db' e depois 'make dev'."
 
 check-tools: ## Confere uv, node, npm, docker e openssl
 	@for t in uv node npm docker openssl; do \
@@ -61,34 +62,41 @@ secrets: ## Gera segredos DESCARTÁVEIS de dev e certificado autoassinado (nunca
 	@sed 's/@pg:5432/@127.0.0.1:$(DYNAPRICE_PG_PORTA)/' $(SEGREDOS)/db_url_migrador > $(SEGREDOS_DEV)/db_url_migrador
 	@echo "Segredos de dev em $(SEGREDOS)/ (ignorado pelo git)."
 
-# Desenvolvimento: banco no Docker; API, worker e front na máquina
-.PHONY: dev dev-db dev-api dev-worker dev-web dev-down dev-reset-db
-dev: dev-db ## Sobe banco, API, worker e front (http://localhost:5173); Ctrl+C encerra
-	@$(MAKE) -j3 --no-print-directory dev-api dev-web dev-worker
-
-dev-db: $(SEGREDOS_DEV)/db_url_app ## Sobe o Postgres e aplica as migrações
+# Banco de desenvolvimento: um contêiner que religa junto com a máquina
+.PHONY: db db-migrar db-stop db-reset
+db: secrets ## Cria (ou recria) o contêiner do banco e aplica as migrações
 	$(COMPOSE_DEV) up -d --wait pg
-	$(COMPOSE_DEV) run --rm migrar
+	@$(MAKE) --no-print-directory db-migrar
+
+db-migrar: $(SEGREDOS_DEV)/db_url_app
+	cd $(BACKEND) && DYNAPRICE_DB_URL_FILE=$(abspath $(SEGREDOS_DEV))/db_url_migrador uv run dynaprice banco migrar
+
+db-stop: ## Para o banco (mantém os dados; volta com make db)
+	$(COMPOSE_DEV) stop pg
+
+db-reset: ## Apaga o contêiner e os dados do banco. DESTRUTIVO
+	@read -p "Apagar TODOS os dados de dev? [s/N] " r && [ "$$r" = s ]
+	$(COMPOSE_DEV) down -v
 
 $(SEGREDOS_DEV)/db_url_app:
 	@$(MAKE) --no-print-directory secrets
 
-dev-api: ## API com recarga
+# Aplicação: API, worker e front na máquina, ligados ao banco já criado
+.PHONY: dev dev-api dev-worker dev-web
+dev: ## Sobe API, worker e front em http://localhost:5173 (Ctrl+C encerra)
+	@$(COMPOSE_DEV) exec -T pg pg_isready -q || { echo "banco fora do ar: rode 'make db'"; exit 1; }
+	@$(MAKE) --no-print-directory db-migrar
+	@$(MAKE) -j3 --no-print-directory dev-api dev-web dev-worker
+
+dev-api: ## Só a API, com recarga
 	cd $(BACKEND) && $(ENV_DEV) uv run uvicorn --factory dynaprice.principal:criar_api \
 	  --reload --host 127.0.0.1 --port $(API_PORTA)
 
 dev-worker: ## Só o worker de jobs
 	cd $(BACKEND) && $(ENV_DEV) uv run dynaprice worker
 
-dev-web: ## Vite com proxy de /api para a API (porta 5173 por padrão)
+dev-web: ## Só o front
 	cd $(FRONTEND) && npm run dev -- --port $(WEB_PORTA)
-
-dev-down: ## Para o banco de dev (mantém os dados)
-	$(COMPOSE_DEV) down
-
-dev-reset-db: ## Apaga o banco de dev (volume) e recria. DESTRUTIVO
-	@read -p "Apagar TODOS os dados de dev? [s/N] " r && [ "$$r" = s ]
-	$(COMPOSE_DEV) down -v
 
 .PHONY: criar-admin
 criar-admin: ## Primeiro admin (dev): make criar-admin INQUILINO="Escritório" EMAIL=a@b.c SENHA=...

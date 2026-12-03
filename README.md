@@ -130,13 +130,19 @@ O conector do Domínio por ODBC precisa do `unixodbc` instalado no sistema. Para
    make setup
    ```
 
-3. **Suba o sistema.** Inicia o PostgreSQL em contêiner, aplica as migrações e roda a API, o worker e o Vite. A API e o Vite recarregam sozinhos.
+3. **Crie o banco**, uma única vez. O contêiner do PostgreSQL fica ligado e volta sozinho quando a máquina reinicia (o Docker precisa iniciar com o sistema).
+
+   ```bash
+   make db
+   ```
+
+   Depois, **suba o sistema** sempre que for usar. Roda a API, o worker e o Vite, ligados a esse banco.
 
    ```bash
    make dev
    ```
 
-   A interface fica em <http://localhost:5173>. Para encerrar, use `Ctrl+C`. Depois, `make dev-down` para o banco e mantém os dados.
+   A interface fica em <http://localhost:5173>. `Ctrl+C` encerra a aplicação e o banco continua ligado. Para pará-lo, use `make db-stop`.
 
 4. **Crie o primeiro administrador**, em outro terminal:
 
@@ -179,5 +185,5 @@ Para ver todos os alvos: `make help`.
 ## Problemas comuns
 
 - **`falta: <ferramenta>`:** instale o item indicado por `make check-tools`.
-- **Porta ocupada:** altere com variáveis, por exemplo `make dev API_PORTA=8001 WEB_PORTA=5174 DYNAPRICE_PG_PORTA=5433`.
-- **Apagar o banco de desenvolvimento:** `make dev-reset-db`. É destrutivo e pede confirmação.
+- **Porta ocupada:** grave as portas em `config.local.mk`, na raiz (por exemplo `DYNAPRICE_PG_PORTA = 5433`), e rode `make db`. `API_PORTA` e `WEB_PORTA` também podem ser trocadas ali.
+- **Apagar o banco de desenvolvimento:** `make db-reset`. É destrutivo e pede confirmação.
