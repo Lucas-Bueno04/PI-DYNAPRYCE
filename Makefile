@@ -1,18 +1,17 @@
-# DynaPrice: setup, instalação e execução em modo dev e produção.
-# `make` ou `make help` lista os alvos.
+# `make` lista os comandos.
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# ---- Configuração (sobrescreva na linha de comando: make prod-up DYNAPRICE_VERSAO=1.2.0) ----
+# Configuração: pode ser trocada na linha de comando (make dev API_PORTA=8001)
 DYNAPRICE_VERSAO  ?= dev
 DYNAPRICE_ORIGEM  ?= https://localhost:8443
 DYNAPRICE_PG_PORTA ?= 5432
 API_PORTA         ?= 8000
 WEB_PORTA         ?= 5173
-# Rede do build das imagens: "host" contorna DNS quebrado nos contêineres (ver deploy/compose/README.md).
+# "host" evita falha de DNS no build das imagens
 BUILD_NETWORK     ?= host
-# Arquivos compose extras (ex.: override local sem no-new-privileges): make prod-up COMPOSE_EXTRA="-f meu.yaml"
+# Arquivos compose extras: COMPOSE_EXTRA="-f meu.yaml"
 COMPOSE_EXTRA     ?=
 
 BACKEND  := backend
@@ -25,7 +24,7 @@ COMPOSE := DYNAPRICE_VERSAO=$(DYNAPRICE_VERSAO) DYNAPRICE_ORIGEM=$(DYNAPRICE_ORI
 COMPOSE_DEV := $(COMPOSE) -f $(COMPOSE_DIR)/compose.dev.yaml $(COMPOSE_EXTRA)
 COMPOSE_PROD := $(COMPOSE) $(COMPOSE_EXTRA)
 
-# Ambiente da API e do worker rodando no host (modo dev): segredos em arquivo, banco em localhost.
+# Variáveis da API e do worker no modo dev
 ENV_DEV := DYNAPRICE_DB_URL_FILE=$(abspath $(SEGREDOS_DEV))/db_url_app \
   DYNAPRICE_CHAVES_MESTRAS_FILE=$(abspath $(SEGREDOS))/chaves_mestras \
   DYNAPRICE_CHAVE_ES256_FILE=$(abspath $(SEGREDOS))/chave_es256 \
@@ -36,7 +35,7 @@ ENV_DEV := DYNAPRICE_DB_URL_FILE=$(abspath $(SEGREDOS_DEV))/db_url_app \
 help: ## Lista os alvos
 	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z0-9_.-]+:.*## /{printf "  \033[36m%-18s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
 
-# ---------------------------------------------------------------- setup e instalação
+# Setup e instalação
 .PHONY: setup check-tools install install-backend install-frontend secrets
 setup: check-tools install secrets ## Primeira vez: confere ferramentas, instala dependências, gera segredos de DEV
 	@echo "Pronto. Rode 'make dev' (desenvolvimento) ou veja 'make help'."
@@ -49,10 +48,10 @@ check-tools: ## Confere uv, node, npm, docker e openssl
 
 install: install-backend install-frontend ## Instala dependências do backend (uv, travadas) e do frontend (npm ci)
 
-install-backend:
+install-backend: ## Dependências do backend
 	cd $(BACKEND) && uv sync --locked
 
-install-frontend:
+install-frontend: ## Dependências do frontend
 	cd $(FRONTEND) && npm ci
 
 secrets: ## Gera segredos DESCARTÁVEIS de dev e certificado autoassinado (nunca usar em produção)
@@ -62,11 +61,10 @@ secrets: ## Gera segredos DESCARTÁVEIS de dev e certificado autoassinado (nunca
 	@sed 's/@pg:5432/@127.0.0.1:$(DYNAPRICE_PG_PORTA)/' $(SEGREDOS)/db_url_migrador > $(SEGREDOS_DEV)/db_url_migrador
 	@echo "Segredos de dev em $(SEGREDOS)/ (ignorado pelo git)."
 
-# ---------------------------------------------------------------- modo desenvolvimento
-# Banco em contêiner; API, worker e Vite no host, com recarga automática.
+# Desenvolvimento: banco no Docker; API, worker e front na máquina
 .PHONY: dev dev-db dev-api dev-worker dev-web dev-down dev-reset-db
-dev: dev-db ## Sobe banco + API + Vite (http://localhost:5173); Ctrl+C encerra API e Vite
-	@$(MAKE) -j2 --no-print-directory dev-api dev-web
+dev: dev-db ## Sobe banco, API, worker e front (http://localhost:5173); Ctrl+C encerra
+	@$(MAKE) -j3 --no-print-directory dev-api dev-web dev-worker
 
 dev-db: $(SEGREDOS_DEV)/db_url_app ## Sobe o Postgres e aplica as migrações
 	$(COMPOSE_DEV) up -d --wait pg
@@ -79,7 +77,7 @@ dev-api: ## API com recarga
 	cd $(BACKEND) && $(ENV_DEV) uv run uvicorn --factory dynaprice.principal:criar_api \
 	  --reload --host 127.0.0.1 --port $(API_PORTA)
 
-dev-worker: ## Worker de jobs (rode em outro terminal se precisar de jobs)
+dev-worker: ## Só o worker de jobs
 	cd $(BACKEND) && $(ENV_DEV) uv run dynaprice worker
 
 dev-web: ## Vite com proxy de /api para a API (porta 5173 por padrão)
@@ -98,12 +96,12 @@ criar-admin: ## Primeiro admin (dev): make criar-admin INQUILINO="Escritório" E
 	cd $(BACKEND) && $(ENV_DEV) DYNAPRICE_SENHA_ADMIN='$(SENHA)' \
 	  uv run dynaprice criar-admin --inquilino "$(INQUILINO)" --email "$(EMAIL)"
 
-# ---------------------------------------------------------------- qualidade
+# Testes e qualidade
 .PHONY: test lint typecheck check test-backend test-frontend
 test: test-backend test-frontend ## Todos os testes
-test-backend:
+test-backend: ## Testes do backend (precisa do Docker)
 	cd $(BACKEND) && uv run pytest
-test-frontend:
+test-frontend: ## Testes do frontend
 	cd $(FRONTEND) && npm test
 lint: ## ruff + import-linter + eslint
 	cd $(BACKEND) && uv run ruff check . && uv run ruff format --check . && uv run lint-imports
@@ -113,9 +111,7 @@ typecheck: ## mypy strict + tsc
 	cd $(FRONTEND) && npm run typecheck
 check: lint typecheck test ## Tudo que o CI cobra
 
-# ---------------------------------------------------------------- modo produção (compose)
-# Mesma imagem do desenvolvimento, com TLS, CSP e HSTS na borda. Os segredos REAIS ficam em $(SEGREDOS)/
-# Em produção a decisão de publicar é humana.
+# Build e produção
 .PHONY: build prod-check prod-up prod-down prod-ps prod-logs prod-migrar prod-admin
 build: ## Constrói as imagens dynaprice-backend e dynaprice-web com DYNAPRICE_VERSAO
 	docker build --network=$(BUILD_NETWORK) -t dynaprice-backend:$(DYNAPRICE_VERSAO) $(BACKEND)
@@ -149,7 +145,7 @@ prod-admin: ## Primeiro admin: make prod-admin INQUILINO="..." EMAIL=... (a senh
 	@read -s -p "Senha do admin: " s; echo; \
 	  $(COMPOSE_PROD) run --rm -e DYNAPRICE_SENHA_ADMIN="$$s" api cli criar-admin --inquilino "$(INQUILINO)" --email "$(EMAIL)"
 
-# ---------------------------------------------------------------- limpeza
+# Limpeza
 .PHONY: clean
 clean: ## Remove caches e builds locais (não toca em dados nem segredos)
 	rm -rf $(BACKEND)/{.pytest_cache,.mypy_cache,.ruff_cache,.hypothesis,.import_linter_cache,build} $(FRONTEND)/dist

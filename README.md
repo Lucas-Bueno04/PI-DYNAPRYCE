@@ -130,7 +130,7 @@ O conector do Domínio por ODBC precisa do `unixodbc` instalado no sistema. Para
    make setup
    ```
 
-3. **Suba o sistema.** Inicia o PostgreSQL em contêiner, aplica as migrações e roda a API e o Vite com recarga automática.
+3. **Suba o sistema.** Inicia o PostgreSQL em contêiner, aplica as migrações e roda a API, o worker e o Vite. A API e o Vite recarregam sozinhos.
 
    ```bash
    make dev
@@ -145,12 +145,6 @@ O conector do Domínio por ODBC precisa do `unixodbc` instalado no sistema. Para
    ```
 
    O comando só funciona enquanto o banco não tem nenhum administrador. Depois, entre na interface com esse e-mail e senha. As ações de aprovar e administrar exigem MFA (TOTP).
-
-5. **Worker de jobs (opcional).** Importação, recalibração e exportação rodam pela fila. Se precisar delas, abra outro terminal:
-
-   ```bash
-   make dev-worker
-   ```
 
 ### Testes e qualidade
 
