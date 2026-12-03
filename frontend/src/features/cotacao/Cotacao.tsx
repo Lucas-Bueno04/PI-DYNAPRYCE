@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Badge, Button, Card, Group, NativeSelect, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Badge, Button, Card, Group, NativeSelect, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api } from "../../shared/api/cliente";
 import { moeda, percentual } from "../../shared/lib/formato";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Falha } from "../../shared/ui/Estados";
 import { Kpi } from "../../shared/ui/Kpi";
 
@@ -100,10 +101,7 @@ export function Cotacao() {
 
   return (
     <Stack gap="lg">
-      <div>
-        <Title order={2}>Cotação</Title>
-        <Text c="dimmed">Preço de entrada para um cliente novo, pela política publicada.</Text>
-      </div>
+      <Cabecalho titulo="Cotação" descricao="Preço de entrada para um cliente novo, pela política publicada." />
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
       <Card component="form" onSubmit={(e) => void handleSubmit(cotar)(e)} noValidate>
         <Stack>

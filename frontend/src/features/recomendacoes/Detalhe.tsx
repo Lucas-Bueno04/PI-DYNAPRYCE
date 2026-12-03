@@ -1,9 +1,10 @@
-import { Button, Group, Modal, Stack, Table, Text, Textarea, TextInput } from "@mantine/core";
+import { Button, Divider, Group, Modal, SimpleGrid, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { useState } from "react";
 import type { components } from "../../shared/api/esquema";
 import { api } from "../../shared/api/cliente";
 import { useClaims } from "../../shared/api/sessao";
 import { moeda, numero } from "../../shared/lib/formato";
+import { Campo } from "../../shared/ui/Campo";
 import { Falha } from "../../shared/ui/Estados";
 
 type Recomendacao = components["schemas"]["RespostaRecomendacao"];
@@ -18,6 +19,8 @@ interface Decomposicao {
   kappa?: string;
 }
 type Decisao = components["schemas"]["CorpoDecisao"];
+
+const DEPARTAMENTO: Record<string, string> = { contabil: "contábil" };
 
 interface Propriedades {
   item: Recomendacao;
@@ -54,30 +57,43 @@ export function Detalhe({ item, aoFechar, aoDecidir }: Propriedades) {
 
   return (
     <Modal opened onClose={aoFechar} title={`Contrato ${item.contrato_id}`} size="lg">
-      <Stack>
+      <Stack gap="lg">
         {erro && <Falha>{erro}</Falha>}
-        <Table>
-          <Table.Tbody>
-            <Table.Tr><Table.Td>Preço-alvo</Table.Td><Table.Td>{moeda(d.preco_alvo)}</Table.Td></Table.Tr>
-            <Table.Tr><Table.Td>Informação</Table.Td><Table.Td>Nível {d.nivel_informacao}</Table.Td></Table.Tr>
-            <Table.Tr><Table.Td>Regime e piso</Table.Td><Table.Td>{d.regime} · {moeda(d.piso)}</Table.Td></Table.Tr>
-            <Table.Tr><Table.Td>Horas-padrão</Table.Td><Table.Td>{numero(d.horas_padrao)}</Table.Td></Table.Tr>
+        <div>
+          <Group gap="sm" align="baseline">
+            <Text c="dimmed">{moeda(item.preco_vigente)}</Text>
+            <Text c="dimmed" aria-hidden="true">→</Text>
+            <Text className="indicador">{moeda(item.preco_proposto)}</Text>
+          </Group>
+          <Text size="sm" c="dimmed" mt={4}>
+            Trajetória até o alvo: {item.trajetoria.map((p) => moeda(p)).join(" → ")}
+          </Text>
+        </div>
+        <div>
+          <Text className="secao-titulo" mb="xs">De onde vem o preço</Text>
+          <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="md" verticalSpacing="sm">
+            <Campo rotulo="Preço-alvo" valor={moeda(d.preco_alvo)} />
+            <Campo rotulo="Informação" valor={`Nível ${d.nivel_informacao}`} />
+            <Campo rotulo="Regime e piso" valor={`${d.regime} · ${moeda(d.piso)}`} />
+            <Campo rotulo="Horas-padrão" valor={numero(d.horas_padrao)} />
             {Object.entries(d.horas_por_departamento ?? {}).map(([departamento, horas]) => (
-              <Table.Tr key={departamento}><Table.Td>{departamento}</Table.Td><Table.Td>{numero(horas)}</Table.Td></Table.Tr>
+              <Campo key={departamento} rotulo={`Horas · ${DEPARTAMENTO[departamento] ?? departamento}`} valor={numero(horas)} />
             ))}
-            <Table.Tr><Table.Td>τ</Table.Td><Table.Td>{numero(d.tarifa)}</Table.Td></Table.Tr>
-            <Table.Tr><Table.Td>κ</Table.Td><Table.Td>{numero(d.kappa)}</Table.Td></Table.Tr>
-          </Table.Tbody>
-        </Table>
-        <Text>Trajetória: {item.trajetoria.map((p) => moeda(p)).join(" → ")}</Text>
+            <Campo rotulo="τ" valor={numero(d.tarifa)} />
+            <Campo rotulo="κ" valor={numero(d.kappa)} />
+          </SimpleGrid>
+        </div>
+        <Divider label="Decisão" labelPosition="left" />
         <Button onClick={() => void decidir({ acao: "aprovar" } as Omit<Decisao, "versao">)}>Aprovar</Button>
-        <Group grow align="flex-end">
+        <SimpleGrid cols={{ base: 1, xs: 3 }} style={{ alignItems: "end" }}>
           <TextInput label="Novo κ" value={kappa} onChange={(e) => setKappa(e.target.value)} />
           <TextInput label="Justificativa" value={justificativa} onChange={(e) => setJustificativa(e.target.value)} />
           <Button variant="default" onClick={() => void decidir({ acao: "ajustar", kappa, justificativa } as Omit<Decisao, "versao">)}>Ajustar κ</Button>
-        </Group>
-        <Textarea label="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-        <Button color="carimbo" variant="light" onClick={rejeitar}>Rejeitar</Button>
+        </SimpleGrid>
+        <SimpleGrid cols={{ base: 1, xs: 2 }} style={{ alignItems: "end" }}>
+          <Textarea label="Motivo" autosize minRows={1} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <Button color="carimbo" variant="light" onClick={rejeitar}>Rejeitar</Button>
+        </SimpleGrid>
       </Stack>
     </Modal>
   );

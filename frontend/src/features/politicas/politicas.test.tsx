@@ -86,6 +86,13 @@ describe("tela de políticas", () => {
     expect(pedidos.filter((p) => p.metodo === "GET")).toHaveLength(1);
   });
 
+  it("sem rascunho, aponta o laboratório", async () => {
+    simularApi({ "GET /api/v1/politicas": [200, [V1]] });
+    renderizar(<Politicas />);
+    expect(await screen.findByRole("link", { name: "Laboratório" })).toHaveAttribute("href", "/laboratorio");
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
   it("erro do servidor na lista mostra o alerta", async () => {
     simularApi({ "GET /api/v1/politicas": [500] });
     renderizar(<Politicas />);

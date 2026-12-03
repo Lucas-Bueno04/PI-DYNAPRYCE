@@ -1,11 +1,14 @@
-import { Button, Group, SimpleGrid, Stack, Text, Textarea, Title } from "@mantine/core";
+import { Alert, Button, Card, Grid, Group, SimpleGrid, Stack, Textarea } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../../shared/api/cliente";
 import { consultaDasPoliticas } from "../../shared/api/consultas";
 import { moeda, numero, percentual } from "../../shared/lib/formato";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
+import { Campo } from "../../shared/ui/Campo";
 import { Falha } from "../../shared/ui/Estados";
 import { Grafico } from "../../shared/ui/Grafico";
+import { Kpi } from "../../shared/ui/Kpi";
 
 interface Resultado {
   contratos: number;
@@ -72,40 +75,59 @@ export function Laboratorio({ referencia }: { referencia: string }) {
   }
 
   return (
-    <Stack>
-      <Title order={2}>Laboratório</Title>
+    <Stack gap="lg">
+      <Cabecalho
+        titulo="Laboratório"
+        descricao="Edite uma versão da política e veja o efeito na carteira antes de guardá-la como rascunho."
+      />
       {isError && <Falha>Não foi possível carregar as políticas.</Falha>}
       {erro && <Falha>{erro}</Falha>}
-      {aviso && <Text>{aviso}</Text>}
-      <Textarea label="Documento da política" rows={14} value={texto} onChange={(e) => setTexto(e.target.value)} />
-      <Group>
-        <Button onClick={() => void simular()}>Simular</Button>
-        <Button variant="default" onClick={() => void guardar()}>Guardar rascunho</Button>
-      </Group>
-      {resultado && (
-        <Stack data-testid="resultado">
-          <SimpleGrid cols={{ base: 2, md: 4 }}>
-            <Text>Contratos: {resultado.contratos}</Text>
-            <Text>τ da política: {numero(resultado.tarifa as string)}</Text>
-            <Text>Receita vigente: {moeda(resultado.receita_vigente)}</Text>
-            <Text>Receita no alvo: {moeda(resultado.receita_alvo)}</Text>
-            <Text>Receita no ciclo 1: {moeda(resultado.receita_ciclo_1)}</Text>
-            <Text>No piso: {percentual(resultado.fracao_no_piso)}</Text>
-            <Text>No teto: {percentual(resultado.fracao_no_teto)}</Text>
-            <Text>Congelados: {percentual(resultado.fracao_congelados)}</Text>
-            <Text>Com gatilho: {percentual(resultado.fracao_gatilho)}</Text>
-            <Text>Ciclos até o alvo (mediana): {numero(resultado.ciclos_mediana)}</Text>
-            <Text>Ciclos até o alvo (máximo): {resultado.ciclos_maximo}</Text>
-          </SimpleGrid>
-          <Grafico
-            opcao={{
-              xAxis: { type: "category", data: ["Vigente", "Ciclo 1", "Alvo"] },
-              yAxis: { type: "value" },
-              series: [{ type: "bar", data: [resultado.receita_vigente, resultado.receita_ciclo_1, resultado.receita_alvo].map(Number) }],
-            }}
-          />
-        </Stack>
-      )}
+      {aviso && <Alert color="musgo" variant="light">{aviso}</Alert>}
+      <Grid gap="lg">
+        <Grid.Col span={{ base: 12, lg: 5 }}>
+          <Card>
+            <Textarea
+              className="editor" label="Documento da política" rows={22} spellCheck={false}
+              value={texto} onChange={(e) => setTexto(e.target.value)}
+            />
+            <Group mt="md">
+              <Button onClick={() => void simular()}>Simular</Button>
+              <Button variant="default" onClick={() => void guardar()}>Guardar rascunho</Button>
+            </Group>
+          </Card>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, lg: 7 }}>
+          {resultado ? (
+            <Card data-testid="resultado">
+              <SimpleGrid className="livro" cols={{ base: 1, sm: 3 }}>
+                <Kpi rotulo="Receita vigente" valor={moeda(resultado.receita_vigente)} />
+                <Kpi rotulo="Receita no ciclo 1" valor={moeda(resultado.receita_ciclo_1)} />
+                <Kpi rotulo="Receita no alvo" valor={moeda(resultado.receita_alvo)} cor="musgo" />
+              </SimpleGrid>
+              <Grafico
+                opcao={{
+                  grid: { left: 70, right: 16, top: 24, bottom: 28 },
+                  xAxis: { type: "category", data: ["Vigente", "Ciclo 1", "Alvo"] },
+                  yAxis: { type: "value" },
+                  series: [{ type: "bar", barWidth: "40%", data: [resultado.receita_vigente, resultado.receita_ciclo_1, resultado.receita_alvo].map(Number) }],
+                }}
+              />
+              <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" verticalSpacing="sm">
+                <Campo rotulo="Contratos" valor={resultado.contratos} />
+                <Campo rotulo="τ da política" valor={numero(resultado.tarifa as string)} />
+                <Campo rotulo="No piso" valor={percentual(resultado.fracao_no_piso)} />
+                <Campo rotulo="No teto" valor={percentual(resultado.fracao_no_teto)} />
+                <Campo rotulo="Congelados" valor={percentual(resultado.fracao_congelados)} />
+                <Campo rotulo="Com gatilho" valor={percentual(resultado.fracao_gatilho)} />
+                <Campo rotulo="Ciclos até o alvo (mediana)" valor={numero(resultado.ciclos_mediana)} />
+                <Campo rotulo="Ciclos até o alvo (máximo)" valor={resultado.ciclos_maximo} />
+              </SimpleGrid>
+            </Card>
+          ) : (
+            <div className="vazio">Simule para ver a receita no primeiro ciclo e no alvo, e quantos contratos batem no piso, no teto ou no gatilho.</div>
+          )}
+        </Grid.Col>
+      </Grid>
     </Stack>
   );
 }

@@ -1,12 +1,15 @@
-import { Button, Stack, Table, Title } from "@mantine/core";
+import { Button, Card, Stack, Table, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../shared/api/cliente";
 import { dadosOuErro } from "../../shared/api/resposta";
 import type { components } from "../../shared/api/esquema";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 
 type Conector = components["schemas"]["RespostaConector"];
+
+const NOME_DA_FONTE: Record<string, string> = { dominio: "Domínio", omie: "Omie" };
 
 const TEXTO_DO_TESTE: Record<string, string> = {
   ok: "Conexão ok",
@@ -22,15 +25,18 @@ function LinhaDoConector({ conector }: { conector: Conector }) {
     const { data } = await api.POST("/api/v1/conectores/{tipo}/teste", {
       params: { path: { tipo: conector.tipo } },
     });
-    setResultado(TEXTO_DO_TESTE[data?.situacao ?? "falhou"] ?? "Falhou");
+    setResultado(data?.situacao ?? "falhou");
   }
 
   return (
     <Table.Tr>
-      <Table.Td>{conector.tipo}</Table.Td>
-      <Table.Td>{conector.credencial_configurada ? "Credencial configurada" : "Sem credencial"}</Table.Td>
-      <Table.Td><Button size="xs" onClick={() => void testar()}>Testar conexão</Button></Table.Td>
-      <Table.Td>{resultado}</Table.Td>
+      <Table.Td fw={600}>{NOME_DA_FONTE[conector.tipo] ?? conector.tipo}</Table.Td>
+      <Table.Td>
+        <Text component="span" c={conector.credencial_configurada ? "musgo" : "dimmed"}><span className="ponto" /></Text>
+        {conector.credencial_configurada ? "Credencial configurada" : "Sem credencial"}
+      </Table.Td>
+      <Table.Td c={resultado === "ok" ? "musgo" : "carimbo"}>{resultado && (TEXTO_DO_TESTE[resultado] ?? "Falhou")}</Table.Td>
+      <Table.Td ta="right"><Button size="xs" variant="default" onClick={() => void testar()}>Testar conexão</Button></Table.Td>
     </Table.Tr>
   );
 }
@@ -43,9 +49,17 @@ export function Administracao() {
   if (isLoading) return <Carregando />;
   if (isError) return <Falha>Não foi possível carregar os conectores.</Falha>;
   return (
-    <Stack>
-      <Title order={2}>Conectores</Title>
-      <Table><Table.Tbody>{data?.map((c) => <LinhaDoConector key={c.tipo} conector={c} />)}</Table.Tbody></Table>
+    <Stack gap="lg">
+      <Cabecalho titulo="Conectores" descricao="Fontes de leitura do escritório. O sistema só lê: nada é gravado no Domínio nem no Omie." />
+      <Card p={0}>
+        <Table.ScrollContainer minWidth={560}>
+          <Table>
+            <Table.Thead><Table.Tr><Table.Th>Fonte</Table.Th><Table.Th>Credencial</Table.Th><Table.Th>Último teste</Table.Th><Table.Th /></Table.Tr></Table.Thead>
+            <Table.Tbody>{data?.map((c) => <LinhaDoConector key={c.tipo} conector={c} />)}</Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+        {data?.length === 0 && <Text className="vazio-tabela">Nenhum conector cadastrado.</Text>}
+      </Card>
     </Stack>
   );
 }

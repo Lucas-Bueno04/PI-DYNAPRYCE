@@ -48,6 +48,19 @@ describe("fila de recomendações", () => {
     expect(texto(linha.textContent ?? "")).toContain("R$ 502,55");
   });
 
+  it("fila vazia diz que não há nada esperando decisão", async () => {
+    simularApi({ "GET /api/v1/recomendacoes": [200, []] });
+    renderizar(<Recomendacoes />);
+    expect(await screen.findByText(/Fila vazia/)).toBeInTheDocument();
+  });
+
+  it("clicar na linha abre o detalhe", async () => {
+    simularApi({ "GET /api/v1/recomendacoes": [200, [ITEM]] });
+    renderizar(<Recomendacoes />);
+    await userEvent.click(await screen.findByText("C1"));
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Contrato C1");
+  });
+
   it("pede só as pendentes por padrão", async () => {
     const pedidos = simularApi({ "GET /api/v1/recomendacoes": [200, []] });
     renderizar(<Recomendacoes />);

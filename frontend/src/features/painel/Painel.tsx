@@ -1,9 +1,10 @@
-import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Table, Text, Title } from "@mantine/core";
+import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
 import { consultaDoPainel } from "../../shared/api/consultas";
 import { moeda, percentual } from "../../shared/lib/formato";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 import { Grafico } from "../../shared/ui/Grafico";
 import { Kpi } from "../../shared/ui/Kpi";
@@ -63,10 +64,7 @@ export function Painel() {
 
   return (
     <Stack gap="lg">
-      <div>
-        <Title order={2}>Painel</Title>
-        <Text c="dimmed">Competência {rotuloDaCompetencia(data.competencia)}</Text>
-      </div>
+      <Cabecalho titulo="Painel" descricao={`Competência ${rotuloDaCompetencia(data.competencia)}`} />
       <SimpleGrid component={Card} className="livro" cols={{ base: 1, xs: 2, md: 4 }}>
         <Kpi rotulo="Receita mensal" valor={moeda(receita)} detalhe={`Alvo da política: ${moeda(data.receita_alvo)}`} />
         <Kpi rotulo="Potencial de reajuste" valor={moeda(potencial)} cor={potencial > 0 ? "musgo" : undefined}

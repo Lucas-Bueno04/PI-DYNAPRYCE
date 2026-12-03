@@ -28,7 +28,7 @@ describe("administração", () => {
       "POST /api/v1/conectores/omie/teste": [200, { situacao: "ok", detalhe: "" }],
     });
     tela();
-    const linha = (await screen.findByText("omie")).closest("tr") as HTMLElement;
+    const linha = (await screen.findByText("Omie")).closest("tr") as HTMLElement;
     expect(linha).toHaveTextContent("Credencial configurada");
     await userEvent.click(within(linha).getByRole("button", { name: "Testar conexão" }));
     expect(await within(linha).findByText("Conexão ok")).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe("administração", () => {
       "POST /api/v1/conectores/omie/teste": [200, { situacao: "credencial_invalida", detalhe: "" }],
     });
     tela();
-    const linha = (await screen.findByText("omie")).closest("tr") as HTMLElement;
+    const linha = (await screen.findByText("Omie")).closest("tr") as HTMLElement;
     await userEvent.click(within(linha).getByRole("button", { name: "Testar conexão" }));
     expect(await within(linha).findByText("Credencial recusada")).toBeInTheDocument();
   });

@@ -1,9 +1,10 @@
-import { Alert, Badge, Button, Card, Code, Group, MultiSelect, PasswordInput, Stack, Table, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Badge, Button, Card, Code, Group, MultiSelect, PasswordInput, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../shared/api/cliente";
 import { dadosOuErro } from "../../shared/api/resposta";
 import type { components } from "../../shared/api/esquema";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 
 type Papel = components["schemas"]["Papel"];
@@ -55,10 +56,10 @@ export function Usuarios() {
   if (isLoading) return <Carregando />;
   if (isError || !data) return <Falha>Não foi possível carregar os usuários.</Falha>;
   return (
-    <Stack>
-      <div><Title order={2}>Usuários</Title><Text c="dimmed">Quem acessa o escritório e com quais papéis. Aprovar e administrar exigem MFA.</Text></div>
+    <Stack gap="lg">
+      <Cabecalho titulo="Usuários" descricao="Quem acessa o escritório e com quais papéis. Aprovar e administrar exigem MFA." />
       {erro && <Falha>{erro}</Falha>}
-      {link && <Alert color="tinta" title="Link de uso único (30 minutos)"><Code>/redefinir?token={link}</Code></Alert>}
+      {link && <Alert color="tinta" variant="light" title="Link de uso único (30 minutos). Envie à pessoa por um canal seguro."><Code>/redefinir?token={link}</Code></Alert>}
       <Card p={0}>
         <Table.ScrollContainer minWidth={720}>
           <Table>
@@ -70,10 +71,10 @@ export function Usuarios() {
                   <Table.Td>
                     <MultiSelect aria-label={`Papéis de ${u.email}`} data={PAPEIS} value={[...u.papeis]} onChange={(v) => void trocarPapeis(u.id, v)} w={260} />
                   </Table.Td>
-                  <Table.Td><Badge variant="light" color={u.mfa_ativo ? "teal" : "yellow"}>{u.mfa_ativo ? "Ativo" : "Pendente"}</Badge></Table.Td>
-                  <Table.Td><Badge variant="light" color={u.ativo ? "teal" : "gray"}>{u.ativo ? "Ativo" : "Desativado"}</Badge></Table.Td>
+                  <Table.Td><Badge variant="light" color={u.mfa_ativo ? "musgo" : "yellow"}>{u.mfa_ativo ? "Ativo" : "Pendente"}</Badge></Table.Td>
+                  <Table.Td><Badge variant="light" color={u.ativo ? "musgo" : "gray"}>{u.ativo ? "Ativo" : "Desativado"}</Badge></Table.Td>
                   <Table.Td>
-                    <Group gap="xs" wrap="nowrap">
+                    <Group gap="xs" wrap="nowrap" justify="flex-end">
                       <Button size="xs" variant="default" onClick={() => void gerarLink(u.id)}>Gerar link</Button>
                       {u.ativo && <Button size="xs" variant="light" color="carimbo" onClick={() => void desativar(u.id)}>Desativar</Button>}
                     </Group>
@@ -85,7 +86,7 @@ export function Usuarios() {
         </Table.ScrollContainer>
       </Card>
       <Card>
-        <Text fw={600} mb="sm">Novo usuário</Text>
+        <Text className="secao-titulo" mb="sm">Novo usuário</Text>
         <Group align="flex-end">
           <TextInput label="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
           <PasswordInput label="Senha inicial (mín. 12)" value={senha} onChange={(e) => setSenha(e.target.value)} />

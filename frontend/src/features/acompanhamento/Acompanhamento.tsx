@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Group, Modal, Stack, Table, Tabs, Text, Textarea, Title } from "@mantine/core";
+import { Badge, Button, Card, Group, Modal, Stack, Table, Tabs, Text, Textarea } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
@@ -7,6 +7,7 @@ import { dadosOuErro } from "../../shared/api/resposta";
 import { useClaims } from "../../shared/api/sessao";
 import type { components } from "../../shared/api/esquema";
 import { moeda } from "../../shared/lib/formato";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 
 type Divergencia = components["schemas"]["RespostaDivergencia"];
@@ -53,17 +54,16 @@ function Divergencias() {
   return (
     <Stack>
       {alvo === null && erro && <Falha>{erro}</Falha>}
-      <Text c="dimmed">Diferença entre o preço aprovado e o honorário efetivamente cobrado.</Text>
       <Card p={0}>
         <Table.ScrollContainer minWidth={700}>
           <Table>
-            <Table.Thead><Table.Tr><Table.Th>Contrato</Table.Th><Table.Th>Competência</Table.Th><Table.Th>Aprovado</Table.Th><Table.Th>Cobrado</Table.Th><Table.Th>Situação</Table.Th><Table.Th /></Table.Tr></Table.Thead>
+            <Table.Thead><Table.Tr><Table.Th>Contrato</Table.Th><Table.Th>Competência</Table.Th><Table.Th ta="right">Aprovado</Table.Th><Table.Th ta="right">Cobrado</Table.Th><Table.Th>Situação</Table.Th><Table.Th /></Table.Tr></Table.Thead>
             <Table.Tbody>
               {data.map((d) => (
                 <Table.Tr key={d.id}>
-                  <Table.Td fw={600}>{d.contrato_id}</Table.Td><Table.Td>{d.competencia}</Table.Td>
-                  <Table.Td>{moeda(d.aprovado)}</Table.Td><Table.Td>{moeda(d.cobrado)}</Table.Td>
-                  <Table.Td><Badge variant="light" color={COR[d.situacao] ?? "gray"}>{d.situacao}</Badge></Table.Td>
+                  <Table.Td fw={600}>{d.contrato_id}</Table.Td><Table.Td>{rotuloDaCompetencia(d.competencia)}</Table.Td>
+                  <Table.Td ta="right">{moeda(d.aprovado)}</Table.Td><Table.Td ta="right">{moeda(d.cobrado)}</Table.Td>
+                  <Table.Td><Badge variant="light" tt="capitalize" color={COR[d.situacao] ?? "gray"}>{d.situacao}</Badge></Table.Td>
                   <Table.Td>
                     {podeTratar && d.situacao === "aberta" && <Button size="xs" variant="default" onClick={() => abrirJustificativa(d)}>Justificar</Button>}
                     {podeTratar && d.situacao !== "resolvida" && <Button size="xs" ml="xs" onClick={() => void resolver(d)}>Resolver</Button>}
@@ -73,7 +73,7 @@ function Divergencias() {
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
-        {data.length === 0 && <Text c="dimmed" p="lg">Nenhuma divergência registrada.</Text>}
+        {data.length === 0 && <Text className="vazio-tabela">Nenhuma divergência registrada.</Text>}
       </Card>
       <Modal opened={alvo !== null} onClose={() => setAlvo(null)} title={`Justificar ${alvo?.contrato_id ?? ""}`}>
         <Stack>
@@ -106,7 +106,7 @@ function Alertas() {
           ))}
         </Table.Tbody>
       </Table>
-      {data.length === 0 && <Text c="dimmed" p="lg">Sem alertas abertos.</Text>}
+      {data.length === 0 && <Text className="vazio-tabela">Sem alertas abertos.</Text>}
     </Card>
   );
 }
@@ -132,8 +132,8 @@ function Pendencias() {
 
 export function Acompanhamento() {
   return (
-    <Stack>
-      <Title order={2}>Acompanhamento</Title>
+    <Stack gap="lg">
+      <Cabecalho titulo="Acompanhamento" descricao="O que escapou do combinado: cobranças diferentes do aprovado, alertas do sistema e empresas sem contrato." />
       <Tabs defaultValue="divergencias" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="divergencias">Divergências</Tabs.Tab>

@@ -1,4 +1,4 @@
-import { Badge, Card, Drawer, Group, NativeSelect, Pagination, SimpleGrid, Stack, Table, Text, TextInput, Title } from "@mantine/core";
+import { Badge, Card, Drawer, Group, NativeSelect, Pagination, SimpleGrid, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
@@ -6,6 +6,8 @@ import { api } from "../../shared/api/cliente";
 import { dadosOuErro } from "../../shared/api/resposta";
 import type { components } from "../../shared/api/esquema";
 import { moeda } from "../../shared/lib/formato";
+import { Cabecalho } from "../../shared/ui/Cabecalho";
+import { Campo } from "../../shared/ui/Campo";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 
 type Cliente = components["schemas"]["RespostaCliente"];
@@ -40,17 +42,13 @@ function ordenar(lista: Cliente[], ordem: Ordem): Cliente[] {
   return copia.sort((a, b) => a.contrato_id.localeCompare(b.contrato_id));
 }
 
-function Campo({ rotulo, valor }: { rotulo: string; valor: string }) {
-  return <div><Text size="xs" c="dimmed" tt="uppercase" fw={700}>{rotulo}</Text><Text fw={500}>{valor}</Text></div>;
-}
-
 function Detalhe({ cliente, aoFechar }: { cliente: Cliente | null; aoFechar: () => void }) {
   return (
     <Drawer opened={cliente !== null} onClose={aoFechar} position="right" size="md" title={cliente ? `Contrato ${cliente.contrato_id}` : ""}>
       {cliente && (
         <Stack>
           <Group>
-            <Badge color={situacao(cliente).cor}>{situacao(cliente).rotulo}</Badge>
+            <Badge variant="light" color={situacao(cliente).cor}>{situacao(cliente).rotulo}</Badge>
             {cliente.provisorio && <Badge variant="outline" color="gray">Provisório</Badge>}
             {cliente.recomendacao && <Badge variant="light">Recomendação {cliente.recomendacao}</Badge>}
           </Group>
@@ -94,11 +92,8 @@ export function Clientes() {
   const reiniciar = <T,>(definir: (v: T) => void) => (v: T) => { definir(v); setPagina(1); };
 
   return (
-    <Stack gap="md">
-      <div>
-        <Title order={2}>Clientes</Title>
-        <Text c="dimmed">{visiveis.length} de {data?.length ?? 0} contratos · {rotuloDaCompetencia(competencia)}</Text>
-      </div>
+    <Stack gap="lg">
+      <Cabecalho titulo="Clientes" descricao={`${visiveis.length} de ${data?.length ?? 0} contratos · ${rotuloDaCompetencia(competencia)}`} />
       <Card>
         <Group align="flex-end">
           <TextInput label="Buscar contrato" placeholder="Ex.: C0042" value={busca} onChange={(e) => reiniciar(setBusca)(e.target.value)} />
@@ -114,26 +109,26 @@ export function Clientes() {
           <Table>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Contrato</Table.Th><Table.Th>Regime</Table.Th><Table.Th>Empresas</Table.Th><Table.Th>Vigente</Table.Th>
-                <Table.Th>Alvo</Table.Th><Table.Th>Defasagem</Table.Th><Table.Th>Situação</Table.Th>
+                <Table.Th>Contrato</Table.Th><Table.Th>Regime</Table.Th><Table.Th ta="right">Empresas</Table.Th><Table.Th ta="right">Vigente</Table.Th>
+                <Table.Th ta="right">Alvo</Table.Th><Table.Th ta="right">Defasagem</Table.Th><Table.Th>Situação</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {fatia.map((c) => (
-                <Table.Tr key={c.contrato_id} style={{ cursor: "pointer" }} onClick={() => setAberto(c)}>
+                <Table.Tr key={c.contrato_id} data-clicavel onClick={() => setAberto(c)}>
                   <Table.Td fw={600}>{c.contrato_id}{c.provisorio && <Badge ml="xs" size="xs" variant="outline" color="gray">prov.</Badge>}</Table.Td>
                   <Table.Td>{c.regime ?? "—"}</Table.Td>
-                  <Table.Td>{c.empresas}</Table.Td>
-                  <Table.Td>{moeda(c.preco_vigente)}</Table.Td>
-                  <Table.Td>{moeda(c.preco_alvo)}</Table.Td>
-                  <Table.Td>{c.defasagem_pct === null ? "—" : `${c.defasagem_pct}%`}</Table.Td>
+                  <Table.Td ta="right">{c.empresas}</Table.Td>
+                  <Table.Td ta="right">{moeda(c.preco_vigente)}</Table.Td>
+                  <Table.Td ta="right" c="dimmed">{moeda(c.preco_alvo)}</Table.Td>
+                  <Table.Td ta="right">{c.defasagem_pct === null ? "—" : `${c.defasagem_pct}%`}</Table.Td>
                   <Table.Td><Badge variant="light" color={situacao(c).cor}>{situacao(c).rotulo}</Badge></Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
-        {fatia.length === 0 && <Text c="dimmed" p="lg">Nenhum contrato com esses filtros.</Text>}
+        {fatia.length === 0 && <Text className="vazio-tabela">Nenhum contrato com esses filtros.</Text>}
       </Card>
       {paginas > 1 && <Pagination value={atual} onChange={setPagina} total={paginas} />}
       <Detalhe cliente={aberto} aoFechar={() => setAberto(null)} />

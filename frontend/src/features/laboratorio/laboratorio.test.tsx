@@ -49,7 +49,7 @@ describe("laboratório", () => {
     expect(texto(painel.textContent)).toContain("R$ 100.000,00");
     expect(texto(painel.textContent)).toContain("R$ 120.000,00");
     expect(texto(painel.textContent)).toContain("25%");
-    expect(within(painel).getByText(/^τ da política:/)).toHaveTextContent(/^τ da política: 110$/);
+    expect(within(painel).getByText("τ da política").nextElementSibling).toHaveTextContent(/^110$/);
     const pedido = pedidos.find((p) => p.caminho.endsWith("/simulacoes"));
     expect(pedido?.corpo).toEqual({
       documento: { tarifa_hora_padrao: { valor: "110" } },
@@ -95,7 +95,7 @@ describe("laboratório", () => {
     await userEvent.click(screen.getByRole("button", { name: "Simular" }));
     const painel = await screen.findByTestId("resultado");
     fireEvent.change(campo, { target: { value: "{quebrado" } });
-    expect(within(painel).getByText(/^τ da política:/)).toHaveTextContent(/^τ da política: 103,5$/);
+    expect(within(painel).getByText("τ da política").nextElementSibling).toHaveTextContent(/^103,5$/);
   });
 
   it("erro do servidor ao carregar as políticas mostra o alerta", async () => {

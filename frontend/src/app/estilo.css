@@ -171,6 +171,68 @@ body::before {
   font-style: italic;
 }
 
+.livro > * {
+  border-left: 1px solid var(--linha);
+  padding-left: var(--mantine-spacing-md);
+}
+
+.mantine-Table-table {
+  --table-border-color: var(--linha);
+  --table-hover-color: color-mix(in srgb, var(--papel) 70%, transparent);
+}
+
+.mantine-Table-th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+}
+
+.mantine-Table-tr[data-clicavel] {
+  cursor: pointer;
+}
+
+.mantine-Modal-title,
+.mantine-Drawer-title {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 560;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+}
+
+.secao-titulo {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.vazio-tabela {
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-lg);
+  color: var(--mantine-color-dimmed);
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-style: italic;
+}
+
+.ponto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: currentColor;
+  transform: translateY(-1px);
+}
+
+.editor textarea {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.55em - 1px), color-mix(in srgb, var(--linha) 55%, transparent) calc(1.55em - 1px) 1.55em);
+  background-attachment: local;
+  background-position: 0 calc(var(--input-padding-y, 8px) + 1px);
+}
+
 @keyframes surgir {
   from { opacity: 0; transform: translateY(8px); }
 }
@@ -185,9 +247,4 @@ body::before {
     animation: none !important;
     transition: none !important;
   }
-}
-
-.livro > * {
-  border-left: 1px solid var(--linha);
-  padding-left: var(--mantine-spacing-md);
 }
