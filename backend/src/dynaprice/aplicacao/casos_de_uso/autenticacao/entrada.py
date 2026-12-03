@@ -81,7 +81,7 @@ class Entrar:
 
     @staticmethod
     def _credencial_mudou(uow: UnidadeDeAutenticacao, usuario: Usuario) -> bool:
-        """A credencial pode mudar durante o Argon2: a sessão não abre sobre a antiga (N2)."""
+        """A credencial pode mudar durante o Argon2: a sessão não abre sobre a antiga."""
         atual = uow.usuarios.obter_travado(usuario.id)
         return atual is None or not atual.ativo or atual.senha_hash != usuario.senha_hash
 

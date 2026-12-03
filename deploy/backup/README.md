@@ -1,6 +1,6 @@
 # Backup e restauração
 
-**Dump lógico:** `DESTINO=<pasta externa> PGHOST=pg ./backup.sh`, diário. `tests/integracao/test_restauracao.py` prova que esse formato restaura a última recomendação e a cadeia de auditoria.
+**Dump lógico:** `DESTINO=<pasta externa> PGHOST=pg ./backup.sh`, diário.
 
 **WAL (a configurar no piloto, ainda não testado):** `archive_mode=on` e `archive_command` copiando para o destino externo, para reduzir a perda entre dumps.
 

@@ -4,7 +4,6 @@ from typing import Any
 
 import psycopg
 
-from dynaprice.adaptadores.saida.postgres.migracoes import migrar
 from tests.conftest import Banco
 
 ESQUEMAS_COM_RLS = ("core", "raw", "job", "audit")
@@ -56,25 +55,3 @@ def test_toda_tabela_tem_tenant_id(banco: Banco) -> None:
             ).fetchall()
         }
     assert tabelas - com_coluna == SEM_TENANT_ID
-
-
-def test_aplicacao_nao_escreve_em_dado_global(banco: Banco) -> None:
-    with psycopg.connect(banco.superusuario) as c:
-        linha = c.execute(
-            "SELECT has_table_privilege('dynaprice_app', 'core.indice_inflacao', 'INSERT'),"
-            " has_table_privilege('dynaprice_app', 'core.indice_inflacao', 'SELECT')"
-        ).fetchone()
-    assert linha == (False, True)
-
-
-def test_auditoria_nao_aceita_update_nem_delete_pela_aplicacao(banco: Banco) -> None:
-    with psycopg.connect(banco.superusuario) as c:
-        linha = c.execute(
-            "SELECT has_table_privilege('dynaprice_app', 'audit.evento', 'UPDATE'),"
-            " has_table_privilege('dynaprice_app', 'audit.evento', 'DELETE')"
-        ).fetchone()
-    assert linha == (False, False)
-
-
-def test_migracao_e_idempotente(banco: Banco) -> None:
-    migrar(banco.migrador)

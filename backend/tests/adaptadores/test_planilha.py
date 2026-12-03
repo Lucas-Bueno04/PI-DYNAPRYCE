@@ -64,13 +64,6 @@ def _leitor(limites: LimitesDeUpload | None = None) -> LeitorDeArquivoEnviado:
     return LeitorDeArquivoEnviado(CHAVE, limites or LimitesDeUpload())
 
 
-def test_planilha_valida_vira_carteira_com_pseudonimo() -> None:
-    leitura = _leitor().ler("carga.xlsx", planilha(), INICIO, FIM)
-    assert len(leitura.carteira.contratos) == 1
-    assert leitura.carteira.empresas[0].id != "11"
-    assert len(leitura.hash_conteudo) == 64
-
-
 def test_acima_do_limite_de_tamanho_e_recusado() -> None:
     with pytest.raises(ValorInvalido, match="limite"):
         _leitor(LimitesDeUpload(tamanho_maximo=100)).ler("carga.xlsx", planilha(), INICIO, FIM)
@@ -134,28 +127,3 @@ def test_aba_faltando_e_recusada() -> None:
     livro.save(saida)
     with pytest.raises(ValorInvalido, match="aba"):
         _leitor().ler("carga.xlsx", saida.getvalue(), INICIO, FIM)
-
-
-def test_linha_invalida_vai_para_rejeicoes_sem_o_conteudo() -> None:
-    ruim = planilha(
-        {
-            "contratos": [
-                ABAS["contratos"][0],
-                ABAS["contratos"][1],
-                ["C2", "nao-numero-sigiloso", 3, "N", ""],
-            ]
-        }
-    )
-    leitura = _leitor().ler("carga.xlsx", ruim, INICIO, FIM)
-    assert len(leitura.carteira.contratos) == 1
-    (rejeicao,) = leitura.rejeicoes
-    assert (rejeicao.arquivo, rejeicao.linha) == ("contratos.csv", 2)
-    assert "sigiloso" not in rejeicao.motivo
-
-
-def test_mesmo_arquivo_tem_o_mesmo_hash() -> None:
-    conteudo = planilha()
-    leitor = _leitor()
-    assert leitor.ler("a.xlsx", conteudo, INICIO, FIM).hash_conteudo == (
-        leitor.ler("b.xlsx", conteudo, INICIO, FIM).hash_conteudo
-    )

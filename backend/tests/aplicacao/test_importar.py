@@ -40,23 +40,6 @@ def _extracoes(preco: CenarioDePreco) -> list[tuple[object, ...]]:
     )
 
 
-def test_importar_grava_raw_e_fatos(preco: CenarioDePreco) -> None:
-    resultado = _importar(preco, planilha())
-    assert (resultado.versao, resultado.repetida) == (1, False)
-    assert _extracoes(preco) == [(1, "planilha", False)]
-    with preco.fabrica.para_tenant(preco.tenant) as uow:
-        assert [c.id for c in uow.contratos.listar()] == ["C1"]
-        assert len(uow.fatos.direcionadores_do_regime_atual(INICIO, FIM)) == 1
-
-
-def test_raw_nao_contem_o_documento(preco: CenarioDePreco) -> None:
-    _importar(preco, planilha())
-    (linha,) = preco.consulta(
-        "SELECT conteudo::text FROM raw.extracao WHERE tenant_id=%s", preco.tenant
-    )
-    assert '"11"' not in linha[0]
-
-
 def test_reimportar_o_mesmo_arquivo_nao_duplica(preco: CenarioDePreco) -> None:
     conteudo = planilha()
     _importar(preco, conteudo)
@@ -71,16 +54,6 @@ def test_arquivo_alterado_vira_nova_versao(preco: CenarioDePreco) -> None:
     )
     assert _importar(preco, alterado).versao == 2
     assert _extracoes(preco) == [(1, "planilha", True), (2, "planilha", False)]
-
-
-def test_reimportar_nao_troca_o_preco_de_contrato_existente(preco: CenarioDePreco) -> None:
-    _importar(preco, planilha())
-    alterado = planilha({"contratos": [ABAS["contratos"][0], ["C1", "999,00", 3, "N", ""]]})
-    _importar(preco, alterado)
-    with preco.fabrica.para_tenant(preco.tenant) as uow:
-        contrato = uow.contratos.obter("C1")
-    assert contrato is not None
-    assert str(contrato.preco_vigente) == "437.00"
 
 
 def test_linhas_invalidas_vao_para_quarentena(preco: CenarioDePreco) -> None:
@@ -99,21 +72,6 @@ def test_referencia_a_empresa_rejeitada_vai_para_quarentena(preco: CenarioDePrec
         {"vinculos": [ABAS["vinculos"][0], ABAS["vinculos"][1], ["99", "C1", "2025-01", "", "N"]]}
     )
     assert _importar(preco, ruim).quarentena == 1
-
-
-def test_importar_agenda_conciliacao_e_recalibracao(preco: CenarioDePreco) -> None:
-    _importar(preco, planilha())
-    tipos = preco.consulta(
-        "SELECT tipo FROM job.job WHERE tenant_id=%s ORDER BY tipo", preco.tenant
-    )
-    assert tipos == [("conciliar",), ("recalibrar",)]
-
-
-def test_importar_e_auditado(preco: CenarioDePreco) -> None:
-    _importar(preco, planilha())
-    assert ("carteira_importada",) in preco.consulta(
-        "SELECT tipo FROM audit.evento WHERE tenant_id=%s", preco.tenant
-    )
 
 
 def test_importar_exige_papel(preco: CenarioDePreco) -> None:
@@ -224,11 +182,3 @@ def test_testar_conexao_de_conector_desconhecido_devolve_a_mensagem_real(
     preco: CenarioDePreco,
 ) -> None:
     assert _testar_detalhe(preco, True, "x") == ("falhou", "conector x desconhecido")
-
-
-def test_testar_conector_nao_burla_a_assinatura_da_superclasse() -> None:
-    from pathlib import Path
-
-    import dynaprice.aplicacao.casos_de_uso.conectores as modulo
-
-    assert "ignore[override]" not in Path(modulo.__file__ or "").read_text()

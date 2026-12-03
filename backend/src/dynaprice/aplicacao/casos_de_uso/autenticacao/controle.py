@@ -47,5 +47,5 @@ class ControleDeFalhas:
             self.registrar_falha(uow, usuario)
 
     def zerar_conta(self, uow: UnidadeDeAutenticacao, usuario: Usuario) -> None:
-        """O limite por IP não zera com sucesso: decai pela janela de tempo (achado M2)."""
+        """O limite por IP não zera com sucesso: decai pela janela de tempo."""
         uow.usuarios.zerar_falhas(usuario.id)

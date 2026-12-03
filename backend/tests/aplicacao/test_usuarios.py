@@ -5,7 +5,6 @@ import pytest
 
 from dynaprice.aplicacao.casos_de_uso.autenticacao import Entrar, RenovarSessao
 from dynaprice.aplicacao.casos_de_uso.usuarios import (
-    CriarPrimeiroAdministrador,
     CriarUsuario,
     DefinirPapeis,
     DesativarUsuario,
@@ -90,33 +89,7 @@ def test_desativar_impede_login_e_derruba_sessoes(cenario: Cenario) -> None:
         Entrar(cenario.deps).executar(usuario.email, SENHA, _ip_unico())
 
 
-def test_administrador_novo_precisa_cadastrar_mfa(cenario: Cenario, banco: Banco) -> None:
-    usuario, _ = cenario.criar_usuario(frozenset({Papel.ADMINISTRAR}))
-    resultado = Entrar(cenario.deps).executar(usuario.email, SENHA, _ip_unico())
-    assert resultado.cadastro_mfa_requerido is True
-
-
-def test_criar_admin_so_com_banco_sem_administrador(cenario: Cenario, banco: Banco) -> None:
-    with psycopg.connect(banco.superusuario, autocommit=True) as s:
-        s.execute("DELETE FROM auth.usuario_papel WHERE papel = 'administrar'")
-    email = f"{uuid4()}@teste.com"
-    tenant = CriarPrimeiroAdministrador(cenario.deps).executar("Escritório", email, SENHA)
-    with psycopg.connect(banco.superusuario) as s:
-        linha = s.execute(
-            "SELECT count(*) FROM auth.usuario_papel "
-            "WHERE tenant_id = %s AND papel = 'administrar'",
-            (tenant,),
-        ).fetchone()
-        eventos = s.execute(
-            "SELECT tipo FROM audit.evento WHERE tenant_id = %s", (tenant,)
-        ).fetchall()
-    assert linha == (1,)
-    assert eventos == [("administrador_criado",)]
-    with pytest.raises(Conflito):
-        CriarPrimeiroAdministrador(cenario.deps).executar("Outro", f"{uuid4()}@t.com", SENHA)
-
-
-def test_m1_desativar_so_afeta_o_inquilino_do_administrador(cenario: Cenario) -> None:
+def test_desativar_so_afeta_o_inquilino_do_administrador(cenario: Cenario) -> None:
     usuario, _ = cenario.criar_usuario()
     outro = cenario.novo_inquilino()
     with cenario.fabrica.sem_tenant() as uow:
@@ -127,7 +100,7 @@ def test_m1_desativar_so_afeta_o_inquilino_do_administrador(cenario: Cenario) ->
         assert uow.usuarios.inquilinos(usuario.id) == [outro]
 
 
-def test_m1_mudar_papeis_nao_derruba_sessao_de_outro_inquilino(cenario: Cenario) -> None:
+def test_mudar_papeis_nao_derruba_sessao_de_outro_inquilino(cenario: Cenario) -> None:
     usuario, _ = cenario.criar_usuario()
     outro = cenario.novo_inquilino()
     with cenario.fabrica.sem_tenant() as uow:

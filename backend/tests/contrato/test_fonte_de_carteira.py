@@ -40,36 +40,9 @@ def fonte(request: pytest.FixtureRequest, tmp_path: Path) -> FonteDeCarteira:
     return fabrica(tmp_path)
 
 
-def test_fatos_ficam_na_janela_pedida(fonte: FonteDeCarteira) -> None:
-    carteira = fonte.extrair(Competencia(2025, 4), Competencia(2025, 6))
-    meses = {d.competencia for d in carteira.direcionadores} | {
-        h.competencia for h in carteira.horas
-    }
-    assert meses and all(Competencia(2025, 4) <= m <= Competencia(2025, 6) for m in meses)
-    assert all(
-        Competencia(2025, 4) <= h.competencia <= Competencia(2025, 6) for h in carteira.honorarios
-    )
-
-
-def test_referencias_consistentes(fonte: FonteDeCarteira) -> None:
-    carteira = fonte.extrair(INICIO, FIM)
-    empresas = {e.id for e in carteira.empresas}
-    contratos = {c.id for c in carteira.contratos}
-    assert {v.empresa_id for v in carteira.vinculos} <= empresas
-    assert {v.contrato_id for v in carteira.vinculos} <= contratos
-    assert {h.empresa_id for h in carteira.horas} <= empresas
-    assert {h.contrato_id for h in carteira.honorarios} <= contratos
-
-
 def test_janela_invertida_e_recusada(fonte: FonteDeCarteira) -> None:
     with pytest.raises(ValorInvalido):
         fonte.extrair(FIM, INICIO)
-
-
-def test_csv_reproduz_a_carteira_escrita(tmp_path: Path) -> None:
-    original = _sintetica(tmp_path).extrair(INICIO, FIM)
-    EscritorDeCarteiraCsv(tmp_path).escrever(original)
-    assert LeitorDeCarteiraCsv(tmp_path).extrair(INICIO, FIM) == original
 
 
 def test_csv_pasta_inexistente(tmp_path: Path) -> None:

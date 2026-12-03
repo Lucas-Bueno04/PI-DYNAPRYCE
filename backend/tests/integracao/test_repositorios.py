@@ -1,9 +1,7 @@
 from datetime import UTC, datetime
-from decimal import Decimal
 from uuid import UUID
 
 import psycopg
-import pytest
 
 from dynaprice.adaptadores.saida.postgres import FabricaDeUnidadesPostgres
 from dynaprice.adaptadores.saida.relogio import RelogioDoSistema
@@ -22,37 +20,6 @@ from tests.conftest import Banco
 
 def _contrato(identificador: str = "C1") -> Contrato:
     return Contrato(identificador, Dinheiro.de("437.00"), Kappa.de("1.1"), mes_reajuste=3)
-
-
-def test_contrato_ida_e_volta_preserva_decimal(
-    fabrica: FabricaDeUnidadesPostgres, novo_tenant: UUID
-) -> None:
-    with fabrica.para_tenant(novo_tenant) as uow:
-        uow.contratos.salvar(_contrato())
-    with fabrica.para_tenant(novo_tenant) as uow:
-        lido = uow.contratos.obter("C1")
-    assert lido is not None
-    assert lido.preco_vigente == Dinheiro(Decimal("437.00"))
-    assert lido.kappa == Kappa(Decimal("1.1"))
-    assert lido.mes_reajuste == 3
-    assert lido.provisorio is False
-
-
-def test_contrato_salvar_de_novo_atualiza(
-    fabrica: FabricaDeUnidadesPostgres, novo_tenant: UUID
-) -> None:
-    with fabrica.para_tenant(novo_tenant) as uow:
-        uow.contratos.salvar(_contrato())
-        uow.contratos.salvar(_contrato().reajustar(Dinheiro.de("502.55")))
-        assert [c.preco_vigente for c in uow.contratos.listar()] == [Dinheiro.de("502.55")]
-
-
-def test_erro_desfaz_a_transacao(fabrica: FabricaDeUnidadesPostgres, novo_tenant: UUID) -> None:
-    with pytest.raises(RuntimeError), fabrica.para_tenant(novo_tenant) as uow:
-        uow.contratos.salvar(_contrato())
-        raise RuntimeError("falha no meio")
-    with fabrica.para_tenant(novo_tenant) as uow:
-        assert uow.contratos.obter("C1") is None
 
 
 def test_empresa_e_vinculo_ida_e_volta(

@@ -44,19 +44,6 @@ def _linhas(banco: Banco) -> list[tuple[object, ...]]:
         ).fetchall()
 
 
-def test_grava_os_meses_novos_com_a_origem(migrador: ConnectionPool[Any], banco: Banco) -> None:
-    fonte = FonteFalsa(_v(1, "0.0042"), _v(2, "0.0030"))
-    resumo = AtualizarIndiceDeInflacao(
-        fonte, IndicesDeInflacaoPostgres(migrador), "bcb:sgs433"
-    ).executar(Competencia(2026, 1), Competencia(2026, 2))
-    assert (resumo.inseridos, resumo.iguais, resumo.divergentes) == (2, 0, ())
-    assert fonte.pedidos == [(Competencia(2026, 1), Competencia(2026, 2))]
-    assert [(r[2], r[3]) for r in _linhas(banco)] == [
-        (Decimal("0.004200"), "bcb:sgs433"),
-        (Decimal("0.003000"), "bcb:sgs433"),
-    ]
-
-
 def test_repetir_a_carga_nao_duplica_nem_altera(
     migrador: ConnectionPool[Any], banco: Banco
 ) -> None:

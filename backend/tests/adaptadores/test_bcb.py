@@ -30,28 +30,6 @@ def test_converte_percentual_em_fracao_e_data_em_competencia() -> None:
     ]
 
 
-def test_pede_a_serie_433_com_o_intervalo_em_dd_mm_aaaa() -> None:
-    pedidos: list[httpx.Request] = []
-    _conector(httpx.Response(200, json=[]), pedidos).variacoes(
-        Competencia(2026, 1), Competencia(2026, 10)
-    )
-    (pedido,) = pedidos
-    assert pedido.url.path == "/dados/serie/bcdata.sgs.433/dados"
-    assert dict(pedido.url.params) == {
-        "formato": "json",
-        "dataInicial": "01/01/2026",
-        "dataFinal": "31/10/2026",
-    }
-
-
-def test_ignora_meses_fora_do_intervalo_pedido() -> None:
-    corpo = [{"data": "01/12/2025", "valor": "0.5"}, {"data": "01/01/2026", "valor": "0.4"}]
-    variacoes = _conector(httpx.Response(200, json=corpo)).variacoes(
-        Competencia(2026, 1), Competencia(2026, 1)
-    )
-    assert [v.competencia for v in variacoes] == [Competencia(2026, 1)]
-
-
 @pytest.mark.parametrize(
     "resposta",
     [

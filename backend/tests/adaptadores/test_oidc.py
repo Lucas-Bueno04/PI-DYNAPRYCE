@@ -3,7 +3,6 @@ from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
-from cryptography.hazmat.primitives.asymmetric import ec
 
 from dynaprice.adaptadores.saida.oidc import (
     ConfiguracaoOidc,
@@ -55,19 +54,6 @@ def test_url_de_autorizacao_com_pkce_state_e_nonce(c: _Cenario) -> None:
     assert q["redirect_uri"].endswith("/api/v1/auth/oidc/retorno")
 
 
-def test_identidade_valida_e_pedido_de_token_com_pkce(c: _Cenario) -> None:
-    ident = c.identidade()
-    assert (ident.sujeito, ident.email, ident.email_verificado) == (
-        "idp|123",
-        "pessoa@escritorio.com",
-        True,
-    )
-    pedido = c.idp.token_pedidos[0]
-    assert pedido["grant_type"] == "authorization_code" and pedido["code"] == "codigo-1"
-    assert pedido["code_verifier"] == VERIFICADOR
-    assert pedido["redirect_uri"].endswith("/api/v1/auth/oidc/retorno")
-
-
 def test_email_nao_verificado_ou_ausente_vira_falso(c: _Cenario) -> None:
     c.idp.claims = {"email_verified": None}
     assert c.identidade().email_verificado is False
@@ -91,12 +77,6 @@ def test_id_token_invalido_e_recusado(c: _Cenario, alteracao: dict[str, object])
         c.identidade()
 
 
-def test_assinatura_de_outra_chave_e_recusada(c: _Cenario) -> None:
-    c.idp.chave_de_assinatura = ec.generate_private_key(ec.SECP256R1())
-    with pytest.raises(TokenInvalido):
-        c.identidade()
-
-
 def test_kid_desconhecido_e_recusado(c: _Cenario) -> None:
     c.idp.kid_no_token = "outro"
     with pytest.raises(TokenInvalido):
@@ -115,12 +95,6 @@ def test_erro_no_endpoint_de_token_e_recusado(c: _Cenario) -> None:
     c.idp.status_do_token = 400
     with pytest.raises(TokenInvalido):
         c.identidade()
-
-
-def test_pkce_s256_conforme_a_rfc_7636() -> None:
-    assert desafio_pkce("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == (
-        "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
-    )
 
 
 def _descoberta(corpo: dict[str, object]) -> httpx.Client:

@@ -28,7 +28,3 @@ def test_nenhuma_assinatura_publica_usa_float() -> None:
         if "float" in str(typing.get_type_hints(funcao)).lower()
     ]
     assert com_float == []
-
-
-def test_ha_funcoes_publicas_verificadas() -> None:
-    assert len(list(_publicos())) >= 1

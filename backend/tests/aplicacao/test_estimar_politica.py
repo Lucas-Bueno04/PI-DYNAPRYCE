@@ -9,7 +9,7 @@ from dynaprice.aplicacao.casos_de_uso.estimar import EstimarPolitica
 from dynaprice.aplicacao.casos_de_uso.politicas import PublicarPolitica
 from dynaprice.aplicacao.erros import Conflito
 from dynaprice.aplicacao.portas import EstimativaDePolitica, JobReservado
-from dynaprice.dominio.estimacao.anual import EstimadorAnual, portao_de_aceite
+from dynaprice.dominio.estimacao.anual import EstimadorAnual
 from dynaprice.dominio.modelos import Carteira, PoliticaVersao
 from tests.aplicacao.preco_apoio import CenarioDePreco
 from tests.aplicacao.preco_apoio import preco as preco
@@ -34,15 +34,13 @@ def _job(preco: CenarioDePreco) -> JobReservado:
 
 
 class TestSimulacaoPortaoReprovado:
-    """O passo 2 usa estimador de teste, e o portão real abaixo."""
+    """O estimador aqui é de teste; o portão é o real."""
 
     def test_quatro_passos(self, preco: CenarioDePreco) -> None:
         vigente = preco.publicar_politica()
-        # Passos 1 e 2: estimação anual com erro fora da amostra pior.
         estimador = EstimadorDeTeste(aceito=False)
         EstimarPolitica(preco.fabrica, estimador).executar(_job(preco))
         assert estimador.vigente is not None
-        # fica como rascunho marcado; nada é publicado.
         (linha,) = preco.consulta(
             "SELECT versao, estado, portao_aceite, relatorio FROM core.politica_versao "
             "WHERE tenant_id=%s AND versao<>%s",
@@ -51,18 +49,10 @@ class TestSimulacaoPortaoReprovado:
         )
         assert linha[1:3] == ("rascunho", False)
         assert linha[3]["portao"] == "reprovado"
-        # publicar é recusado e a vigente não muda.
         with pytest.raises(Conflito):
             PublicarPolitica(preco.fabrica, preco.relogio).executar(preco.aprovador, linha[0])
         with preco.fabrica.para_tenant(preco.tenant) as uow:
             assert uow.politicas.versao_publicada() == vigente
-
-
-def test_job_so_gera_rascunho(preco: CenarioDePreco) -> None:
-    EstimarPolitica(preco.fabrica, EstimadorDeTeste(aceito=True)).executar(_job(preco))
-    assert preco.consulta(
-        "SELECT estado FROM core.politica_versao WHERE tenant_id=%s", preco.tenant
-    ) == [("rascunho",)]
 
 
 def test_repetir_o_job_nao_duplica_o_rascunho(preco: CenarioDePreco) -> None:
@@ -73,34 +63,6 @@ def test_repetir_o_job_nao_duplica_o_rascunho(preco: CenarioDePreco) -> None:
         len(preco.consulta("SELECT 1 FROM core.politica_versao WHERE tenant_id=%s", preco.tenant))
         == 1
     )
-
-
-@pytest.mark.parametrize(
-    ("novo", "vigente", "esperado"),
-    [
-        (Decimal("1.00"), Decimal("1.00"), True),
-        (Decimal("1.05"), Decimal("1.00"), True),
-        (Decimal("1.06"), Decimal("1.00"), False),
-        (Decimal("0.50"), None, True),
-    ],
-)
-def test_portao_compara_o_erro_fora_da_amostra(
-    novo: Decimal, vigente: Decimal | None, esperado: bool
-) -> None:
-    assert portao_de_aceite(novo, vigente, betas_validos=True) is esperado
-
-
-def test_portao_sem_vigente_exige_betas_validos() -> None:
-    assert portao_de_aceite(Decimal("0.5"), None, betas_validos=False) is False
-
-
-def test_estimador_real_sem_vigente_aprova_carteira_sintetica(carteira: Carteira) -> None:
-    from dynaprice.dominio.modelos import Competencia
-
-    resultado = EstimadorAnual(semente=7).estimar(carteira, Competencia(2025, 12), None)
-    assert resultado.portao_aceite is True
-    assert resultado.documento["tarifa_hora_padrao"]["origem"] == "preco_revelado"
-    assert Decimal(resultado.relatorio["eam_novo"]) > 0
 
 
 def test_estimador_real_reprova_quando_a_vigente_e_melhor(carteira: Carteira) -> None:

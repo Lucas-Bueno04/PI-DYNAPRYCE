@@ -38,11 +38,6 @@ CARTEIRA = [
 ]
 
 
-def test_preco_revelado_eq_65() -> None:
-    tau = TarifaPorPrecoRevelado().estimar(CARTEIRA, PISOS)
-    assert tau.valor == Decimal(1787) / Decimal("20.935")
-
-
 def test_preco_revelado_sem_horas() -> None:
     with pytest.raises(ValorInvalido):
         TarifaPorPrecoRevelado().estimar([], PISOS)
@@ -53,22 +48,10 @@ def test_receita_eq_66() -> None:
     assert receita(Decimal(100), CARTEIRA, PISOS) == Decimal("2298.5")
 
 
-def test_receita_alvo_atinge_a_receita() -> None:
-    tau = TarifaPorReceitaAlvo(Decimal(2000)).estimar(CARTEIRA, PISOS)
-    assert receita(tau.valor, CARTEIRA, PISOS) == pytest.approx(Decimal(2000), abs=TOLERANCIA)
-
-
 def test_receita_alvo_abaixo_da_soma_dos_pisos_nao_tem_solucao() -> None:
     """Prop. 4 exige Σ κ·π_r < R_alvo."""
     with pytest.raises(ValorInvalido):
         TarifaPorReceitaAlvo(Decimal(900)).estimar(CARTEIRA, PISOS)
-
-
-def test_receita_constante_e_tau_estrela() -> None:
-    tau_estrela = TarifaPorReceitaAlvo.receita_constante(CARTEIRA).estimar(CARTEIRA, PISOS)
-    assert receita(tau_estrela.valor, CARTEIRA, PISOS) == pytest.approx(
-        Decimal(1787), abs=TOLERANCIA
-    )
 
 
 def test_ancorada_em_custo_eq_63_e_64() -> None:

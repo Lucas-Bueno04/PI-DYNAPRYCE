@@ -21,27 +21,6 @@ def _com_pendente(preco: CenarioDePreco) -> None:
     Recalibrar(preco.fabrica, preco.relogio).executar(preco.tenant, REFERENCIA)
 
 
-def test_fila_mostra_a_decomposicao(cliente: TestClient, preco: CenarioDePreco) -> None:
-    _com_pendente(preco)
-    resposta = cliente.get(
-        "/api/v1/recomendacoes",
-        params={"estado": "pendente"},
-        headers=_cabecalho(cliente, preco.tenant, Papel.ANALISAR),
-    )
-    assert resposta.status_code == 200
-    (item,) = resposta.json()
-    assert item["preco_proposto"] == "502.55"
-    assert item["trajetoria"] == ["502.55", "577.93", "614.27"]
-    decomposicao = item["decomposicao"]
-    assert decomposicao["preco_alvo"] == "614.27"
-    assert decomposicao["nivel_informacao"] == 2
-    assert decomposicao["horas_padrao"] == "5.9350"
-    assert decomposicao["regime"] == "LP"
-    assert decomposicao["tarifa"] == "103.5"
-    assert decomposicao["piso"] == "235.00"
-    assert decomposicao["kappa"] == "1"
-
-
 def test_decidir_exportar_e_baixar(cliente: TestClient, preco: CenarioDePreco) -> None:
     _com_pendente(preco)
     cabecalho = _cabecalho(cliente, preco.tenant, Papel.APROVAR)

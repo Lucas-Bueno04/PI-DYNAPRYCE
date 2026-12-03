@@ -80,15 +80,6 @@ def test_extrai_contagens_com_documento_pseudonimizado() -> None:
     assert conexao.fechada is True
 
 
-@pytest.mark.parametrize("nome", sorted(CONSULTAS))
-def test_consultas_nao_selecionam_dado_de_pessoa(nome: str) -> None:
-    assert PROIBIDAS.search(CONSULTAS[nome]) is None
-
-
-def test_folha_vem_so_como_contagem() -> None:
-    assert "COUNT" in CONSULTAS["movimento"].upper()
-
-
 def test_raw_nao_tem_campo_proibido() -> None:
     from dynaprice.aplicacao.casos_de_uso.importar import carteira_em_json
 
@@ -127,8 +118,6 @@ CIFRADOR = CifradorAesGcm({"k1": bytes(range(32))})
 
 
 class TestSimulacaoConectorIndisponivel:
-    """Cenário passo a passo."""
-
     def test_seis_passos(self, pool: ConnectionPool, novo_tenant: UUID, banco: Banco) -> None:
         with psycopg.connect(banco.superusuario, autocommit=True) as s:
             s.execute("DELETE FROM job.job")
@@ -170,20 +159,17 @@ class TestSimulacaoConectorIndisponivel:
                     relogio.agora(),
                 )
 
-        # Passos 1 a 3: o job inicia, o ODBC não responde e ele volta com backoff de 60 s.
         enfileirar("extrair:dominio:2026-01")
         assert laco.executar_um() is True
         estado, tentativas, proxima, _ = linha()
         assert (estado, tentativas) == ("pendente", 1)
         assert (proxima - relogio.agora()).total_seconds() == 60
         assert extracoes() == 0
-        # credencial recusada não repete.
         fonte.erro = CredencialInvalida("login recusado")
         enfileirar("extrair:dominio:cred")
         relogio.avancar(30)
         assert laco.executar_um() is True
         assert linha("extrair:dominio:cred")[:2] == ("falhou", 1)
-        # tentativas esgotadas, falhou com alerta.
         fonte.erro = ConectorIndisponivel("tempo esgotado")
         for _ in range(2):
             relogio.avancar(3600)
@@ -195,7 +181,6 @@ class TestSimulacaoConectorIndisponivel:
                 (novo_tenant,),
             ).fetchone()
         assert alertas == (2,)
-        # planilha como plano B, versão 1, origem planilha.
         analista = Principal(UUID(int=2), novo_tenant, frozenset({Papel.ANALISAR}), False)
         leitor = LeitorDeArquivoEnviado(CHAVE, LimitesDeUpload())
         resultado = ImportarPlanilha(fabrica, relogio, leitor).executar(

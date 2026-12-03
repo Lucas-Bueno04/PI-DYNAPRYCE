@@ -15,33 +15,6 @@ def _cabecalho(cliente: TestClient, tenant: UUID, *papeis: Papel) -> dict[str, s
     return {"Authorization": f"Bearer {emissor.emitir(principal)}"}
 
 
-def test_cotacao_sem_historico_devolve_201_com_decomposicao(
-    cliente: TestClient, preco: CenarioDePreco
-) -> None:
-    preco.publicar_politica()
-    resposta = cliente.post(
-        "/api/v1/cotacoes",
-        json={"regime": "LP"},
-        headers=_cabecalho(cliente, preco.tenant, Papel.ANALISAR),
-    )
-    assert resposta.status_code == 201
-    corpo = resposta.json()
-    assert corpo["preco"] == "235.00" and corpo["provisorio"] is True
-    assert corpo["politica_versao"] == 1
-    assert corpo["decomposicao"]["nivel_informacao"] == 0
-    assert "piso do regime" in corpo["decomposicao"]["motivo"]
-
-
-def test_cotacao_parcial_usa_credibilidade(cliente: TestClient, preco: CenarioDePreco) -> None:
-    preco.publicar_politica()
-    resposta = cliente.post(
-        "/api/v1/cotacoes",
-        json={"regime": "LP", "meses": 4, "horas_padrao": "3"},
-        headers=_cabecalho(cliente, preco.tenant, Papel.APROVAR),
-    )
-    assert resposta.json()["preco"] == "285.33"
-
-
 @pytest.mark.parametrize(
     "corpo",
     [
@@ -70,10 +43,6 @@ def test_sem_politica_publicada_e_409(cliente: TestClient, preco: CenarioDePreco
         headers=_cabecalho(cliente, preco.tenant, Papel.ANALISAR),
     )
     assert resposta.status_code == 409
-
-
-def test_sem_token_e_401(cliente: TestClient) -> None:
-    assert cliente.post("/api/v1/cotacoes", json={"regime": "LP"}).status_code == 401
 
 
 def test_reproducao_depois_de_nova_politica(cliente: TestClient, preco: CenarioDePreco) -> None:

@@ -35,7 +35,7 @@ def _executar_confirmando[T](
 
 
 class _ValidadorDeRefresh:
-    """Regra única de validade do refresh: toda rota que o aceita passa por aqui (achado A1)."""
+    """Regra única de validade do refresh: toda rota que o aceita passa por aqui."""
 
     def __init__(self, deps: DependenciasDeAutenticacao) -> None:
         self._deps = deps

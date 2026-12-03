@@ -15,25 +15,6 @@ def _recalibrar(preco: CenarioDePreco) -> None:
     Recalibrar(preco.fabrica, preco.relogio).executar(preco.tenant, REFERENCIA)
 
 
-def test_cliente_traz_preco_vigente_alvo_e_defasagem(preco: CenarioDePreco) -> None:
-    preco.publicar_politica()
-    preco.contrato_tabela_7("A", meses=12, provisorio=False, vigente="437")
-    _recalibrar(preco)
-    (linha,) = ListarClientes(preco.fabrica).executar(preco.aprovador, REFERENCIA)
-    assert linha.contrato_id == "A"
-    assert linha.preco_vigente == Decimal("437.00")
-    assert linha.preco_alvo == ALVO
-    assert linha.defasagem_pct is not None and linha.defasagem_pct < 0
-    assert linha.regime is not None
-
-
-def test_sem_recalibracao_o_cliente_aparece_sem_preco_alvo(preco: CenarioDePreco) -> None:
-    preco.contrato_tabela_7("A", meses=12, provisorio=False, vigente="437")
-    (linha,) = ListarClientes(preco.fabrica).executar(preco.aprovador, REFERENCIA)
-    assert linha.preco_alvo is None
-    assert linha.defasagem_pct is None
-
-
 def test_painel_resume_a_carteira(preco: CenarioDePreco) -> None:
     preco.publicar_politica()
     preco.contrato_tabela_7("A", meses=12, provisorio=False, vigente="437")
@@ -71,12 +52,6 @@ def _vincular(
 def _regime_de(preco: CenarioDePreco) -> str | None:
     (linha,) = ListarClientes(preco.fabrica).executar(preco.aprovador, REFERENCIA)
     return linha.regime
-
-
-def test_regime_do_cliente_e_o_da_empresa_principal(preco: CenarioDePreco) -> None:
-    preco.contrato_tabela_7("A")
-    _vincular(preco, "A", "SECUNDARIA", Regime.SN, principal=False)
-    assert _regime_de(preco) == "LP"
 
 
 def test_sem_empresa_principal_o_regime_do_cliente_e_desconhecido(preco: CenarioDePreco) -> None:

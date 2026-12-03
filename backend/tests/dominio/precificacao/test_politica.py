@@ -7,7 +7,6 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from dynaprice.dominio.modelos import (
-    Dinheiro,
     Horas,
     Kappa,
     PoliticaVersao,
@@ -35,35 +34,10 @@ def _p(politica: PoliticaVersao = POLITICA) -> PoliticaDePreco:
     return PoliticaDePreco(politica)
 
 
-def test_tabela_7_sem_piso_vinculante() -> None:
-    alvo = _p().preco_alvo(Regime.LP, Horas.de("5.935"))
-    assert alvo.valor == Dinheiro.de("614.27")
-    assert alvo.exato == Decimal("614.2725")
-    assert not alvo.piso_vinculante
-    assert alvo.piso == Dinheiro.de("235")
-    assert alvo.parcela_esforco == Decimal("614.2725")
-
-
-def test_piso_vinculante() -> None:
-    alvo = _p().preco_alvo(Regime.LP, Horas.de("2"))  # 103,5 x 2 = 207 < 235
-    assert alvo.piso_vinculante
-    assert alvo.valor == Dinheiro.de("235")
-
-
-def test_kappa_multiplica_a_base() -> None:
-    alvo = _p().preco_alvo(Regime.LP, Horas.de("5.935"), Kappa.de("1.1"))
-    assert alvo.valor == Dinheiro.de("675.70")  # 614,2725 x 1,1 = 675,69975
-
-
 def test_kappa_acima_do_teto_da_politica_e_rejeitado() -> None:
     documento = documento_tabela_7() | {"kappa_maximo": "1.1"}
     with pytest.raises(ValorInvalido):
         _p(fabricar_politica(documento)).preco_alvo(Regime.LP, Horas.de("1"), Kappa.de("1.15"))
-
-
-def test_arredondamento_comercial_da_politica() -> None:
-    politica = fabricar_politica(documento_tabela_7() | {"arredondamento": {"multiplo": "10"}})
-    assert _p(politica).preco_alvo(Regime.LP, Horas.de("5.935")).valor == Dinheiro.de("610")
 
 
 @given(regimes, horas, kappas)

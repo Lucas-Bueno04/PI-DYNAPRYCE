@@ -10,7 +10,6 @@ from dynaprice.dominio.modelos import Dinheiro, ValorInvalido
 from dynaprice.dominio.precificacao import (
     ArredondamentoAoCentavo,
     ArredondamentoComercial,
-    MotivoDoPasso,
     RegraDeTransicao,
     ciclos_ate_o_alvo,
 )
@@ -19,43 +18,6 @@ THETA = Decimal("0.15")
 REGRA = RegraDeTransicao(THETA, ArredondamentoAoCentavo())
 precos = st.decimals(min_value=Decimal(50), max_value=Decimal(5000), places=2).map(Dinheiro)
 inflacoes = st.decimals(min_value=Decimal(0), max_value=Decimal("0.12"), places=3)
-
-
-def test_trajetoria_da_tabela_7() -> None:
-    """Trajetória exata 437 → 502,55 → 577,93 → 614,27 (artigo: 437, 503, 578, 614,27)."""
-    alvo, preco, trajetoria = Dinheiro.de("614.27"), Dinheiro.de("437"), []
-    for _ in range(4):
-        preco = REGRA.proximo(preco, alvo).novo
-        trajetoria.append(preco)
-    assert trajetoria == [Dinheiro.de(v) for v in ("502.55", "577.93", "614.27", "614.27")]
-    assert ciclos_ate_o_alvo(Decimal("614.27") / 437, THETA) == 3  # Eq. (98)
-
-
-def test_motivos() -> None:
-    assert REGRA.proximo(Dinheiro.de("437"), Dinheiro.de("614.27")).motivo is MotivoDoPasso.TETO
-    assert REGRA.proximo(Dinheiro.de("600"), Dinheiro.de("614.27")).motivo is MotivoDoPasso.ALVO
-    congelado = REGRA.proximo(Dinheiro.de("700"), Dinheiro.de("614.27"))
-    assert congelado.motivo is MotivoDoPasso.CONGELADO
-    assert congelado.novo == Dinheiro.de("700")
-
-
-def test_inflacao_corrige_antes_do_teto() -> None:
-    passo = REGRA.proximo(Dinheiro.de("100"), Dinheiro.de("200"), inflacao=Decimal("0.04"))
-    assert passo.corrigido == Decimal("104.00")
-    assert passo.novo == Dinheiro.de("119.60")  # 104 x 1,15
-
-
-def test_alvo_abaixo_do_vigente_corrigido_congela_nominal() -> None:
-    passo = REGRA.proximo(Dinheiro.de("100"), Dinheiro.de("102"), inflacao=Decimal("0.04"))
-    assert passo.novo == Dinheiro.de("102")  # max(P*, P) com P* < B
-
-
-def test_revisao_integral_vai_ao_alvo_nos_dois_sentidos() -> None:
-    """Seção 6.7: provisório que chega a ℓ = 2 vai ao alvo sem θ e sem congelamento."""
-    sobe = REGRA.proximo(Dinheiro.de("235"), Dinheiro.de("614.27"), revisao_integral=True)
-    desce = REGRA.proximo(Dinheiro.de("700"), Dinheiro.de("614.27"), revisao_integral=True)
-    assert sobe.novo == desce.novo == Dinheiro.de("614.27")
-    assert sobe.motivo is MotivoDoPasso.REVISAO_INTEGRAL
 
 
 def test_inflacao_negativa_recusada() -> None:

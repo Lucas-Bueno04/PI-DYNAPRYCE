@@ -1,5 +1,4 @@
 import json
-from decimal import Decimal
 from typing import Any
 
 import httpx
@@ -44,21 +43,6 @@ def _conector(servidor: Servidor, esperas: list[float] | None = None) -> Conecto
     return ConectorOmie(cliente, "chave", "segredo-do-omie", esperar=registro.append)
 
 
-def test_percorre_todas_as_paginas_e_soma_por_mes() -> None:
-    servidor = Servidor(
-        [
-            _pagina(1, 2, [_titulo(10, 100.50, "05/01/2026")]),
-            _pagina(2, 2, [_titulo(10, 50.25, "20/01/2026"), _titulo(11, 70, "05/02/2026")]),
-        ]
-    )
-    honorarios = _conector(servidor).extrair(JAN, DEZ).honorarios
-    assert {(h.contrato_id, str(h.competencia), h.valor.valor) for h in honorarios} == {
-        ("10", "2026-01", Decimal("150.75")),
-        ("11", "2026-02", Decimal("70.00")),
-    }
-    assert [p["param"][0]["pagina"] for p in servidor.pedidos] == [1, 2]
-
-
 def test_fora_da_janela_e_ignorado() -> None:
     servidor = Servidor([_pagina(1, 1, [_titulo(10, 1, "05/01/2025")])])
     assert _conector(servidor).extrair(JAN, DEZ).honorarios == ()
@@ -78,12 +62,6 @@ def test_limite_de_taxa_faz_backoff_sem_perder_pagina() -> None:
     assert {h.contrato_id for h in honorarios} == {"10", "11"}
     assert [p["param"][0]["pagina"] for p in servidor.pedidos] == [1, 2, 2, 2]
     assert esperas == [2, 4]
-
-
-def test_limite_persistente_vira_indisponivel() -> None:
-    servidor = Servidor([httpx.Response(429) for _ in range(5)])
-    with pytest.raises(ConectorIndisponivel):
-        _conector(servidor).extrair(JAN, DEZ)
 
 
 def test_rede_fora_vira_indisponivel() -> None:

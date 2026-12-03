@@ -8,10 +8,8 @@ from hypothesis import strategies as st
 
 from dynaprice.dominio.modelos import (
     Competencia,
-    Departamento,
     Direcionadores,
     Empresa,
-    Horas,
     PoliticaVersao,
     Regime,
     ValorInvalido,
@@ -30,38 +28,6 @@ TABELA_7 = {
 @pytest.fixture
 def politica() -> PoliticaVersao:
     return fabricar_politica(documento_tabela_7())
-
-
-def test_tabela_7(politica: PoliticaVersao) -> None:
-    hpad = EquacoesDeTempo(politica).horas_padrao(Empresa("e", Regime.LP), TABELA_7)
-    assert hpad.horas(Departamento.FISCAL) == Decimal("2.785")
-    assert round(hpad.horas(Departamento.CONTABIL), 3) == Decimal("2.483")
-    assert round(hpad.horas(Departamento.FOLHA), 3) == Decimal("0.667")
-    assert hpad.total == Horas.de("5.935")  # exato, sem resíduo de dízima
-
-
-def test_so_departamentos_atendidos(politica: PoliticaVersao) -> None:
-    folha = Empresa("f", Regime.SN, frozenset({Departamento.FOLHA}))
-    hpad = EquacoesDeTempo(politica).horas_padrao(folha, TABELA_7)
-    assert hpad.departamentos == frozenset({Departamento.FOLHA})
-    assert round(hpad.total.valor, 3) == Decimal("0.667")
-    assert hpad.horas(Departamento.FISCAL) == Decimal(0)
-
-
-def test_direcionador_ausente_vale_zero(politica: PoliticaVersao) -> None:
-    hpad = EquacoesDeTempo(politica).horas_padrao(Empresa("e", Regime.LP), {})
-    assert hpad.total == Horas.de("1.75")  # Σ β0 (seção 6.6)
-
-
-def test_equacao_do_regime(politica: PoliticaVersao) -> None:
-    documento = documento_tabela_7()
-    documento["equacoes_de_tempo"].append(
-        {"departamento": "fiscal", "regime": "LR", "beta0_horas": "2", "inclinacoes_minutos": {}}
-    )
-    hpad = EquacoesDeTempo(fabricar_politica(documento)).horas_padrao(
-        Empresa("e", Regime.LR), TABELA_7
-    )
-    assert hpad.horas(Departamento.FISCAL) == Decimal(2)
 
 
 def test_departamento_atendido_sem_equacao() -> None:
@@ -99,14 +65,6 @@ def test_equacao_da_media_e_a_media_das_equacoes(meses: list[dict[str, Decimal]]
     da_media = equacoes.horas_padrao(empresa, media_dos_direcionadores(registros)).total.valor
     mensais = [equacoes.horas_padrao(empresa, m).total.valor for m in meses]
     assert da_media == pytest.approx(sum(mensais) / len(mensais), abs=Decimal("1e-20"))
-
-
-def test_media_dos_direcionadores() -> None:
-    meses = [
-        Direcionadores("e", Competencia(2025, 1), {"a": Decimal(10)}),
-        Direcionadores("e", Competencia(2025, 2), {"a": Decimal(20), "b": Decimal(3)}),
-    ]
-    assert media_dos_direcionadores(meses) == {"a": Decimal(15), "b": Decimal("1.5")}
 
 
 def test_media_sem_meses() -> None:

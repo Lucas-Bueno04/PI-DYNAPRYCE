@@ -17,7 +17,6 @@ def test_tabela_7_ponta_a_ponta(preco: CenarioDePreco) -> None:
     preco.publicar_politica()
     preco.contrato_tabela_7()
 
-    # Passos 1 a 6: recalibração gera recomendação PENDENTE com a trajetória exata.
     resumo = Recalibrar(preco.fabrica, preco.relogio).executar(preco.tenant, REFERENCIA)
     assert resumo.recomendacoes == 1
     (linha,) = preco.consulta(
@@ -32,7 +31,6 @@ def test_tabela_7_ponta_a_ponta(preco: CenarioDePreco) -> None:
     assert linha[3] == ["502.55", "577.93", "614.27"]
     assert linha[4] == Decimal("614.27")
 
-    # o gestor aprova, a auditoria encadeia e o arquivo é gerado.
     DecidirRecomendacao(preco.fabrica, preco.relogio).executar(
         preco.aprovador, recomendacao, 1, Aprovar()
     )
@@ -51,6 +49,5 @@ def test_tabela_7_ponta_a_ponta(preco: CenarioDePreco) -> None:
     assert contrato is not None
     assert contrato.preco_vigente.valor == Decimal("502.55")
 
-    # Reprodução ao centavo a partir das entradas gravadas.
     comparacao = RecalcularPrecoAlvo(preco.fabrica).executar(preco.tenant, linha[5])
     assert comparacao.gravado == comparacao.recalculado == Decimal("614.27")

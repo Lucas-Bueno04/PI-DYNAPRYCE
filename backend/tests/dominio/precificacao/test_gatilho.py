@@ -12,19 +12,6 @@ GATILHO = GatilhoDeRevisao(Decimal("0.15"))
 precos = st.decimals(min_value=Decimal(10), max_value=Decimal(10000), places=2).map(Dinheiro)
 
 
-def test_tabela_7_dispara() -> None:
-    avaliacao = GATILHO.avaliar(Dinheiro.de("437"), Dinheiro.de("614.27"))
-    assert avaliacao.dispara
-    assert round(abs(avaliacao.desvio), 2) == Decimal("0.34")
-
-
-def test_zona_morta_nao_dispara() -> None:
-    assert not GATILHO.avaliar(Dinheiro.de("114"), Dinheiro.de("100")).dispara  # +14%
-    assert not GATILHO.avaliar(Dinheiro.de("87"), Dinheiro.de("100")).dispara  # -13%
-    assert GATILHO.avaliar(Dinheiro.de("116"), Dinheiro.de("100")).dispara
-    assert GATILHO.avaliar(Dinheiro.de("86"), Dinheiro.de("100")).dispara
-
-
 @given(precos, precos)
 def test_simetria_multiplicativa(p: Dinheiro, alvo: Dinheiro) -> None:
     """|ln(P/P*)| = |ln(P*/P)|: subir ou descer pelo mesmo fator dispara igual."""

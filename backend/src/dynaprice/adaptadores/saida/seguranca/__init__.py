@@ -1,5 +1,3 @@
-"""Adaptadores de segurança: cifrador, hash de senha, TOTP e JWT."""
-
 from dynaprice.adaptadores.saida.seguranca.cifrador import CifradorAesGcm, carregar_chaves_mestras
 from dynaprice.adaptadores.saida.seguranca.jwt_es256 import (
     ChavesEs256,

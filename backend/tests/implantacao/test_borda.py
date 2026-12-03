@@ -1,4 +1,4 @@
-"""A borda (nginx + compose) cumpre o desenho da borda e fecha M3.
+"""A borda (nginx + compose) cumpre o desenho da borda.
 
 Testes estáticos sobre a configuração versionada; o teste ao vivo é
 deploy/compose/verificar-borda.sh, que roda contra o compose em pé.
@@ -79,7 +79,7 @@ def test_so_tls_moderno() -> None:
 
 
 def test_proxy_sobrescreve_x_forwarded_for() -> None:
-    """M3: o cliente não injeta IP; o proxy grava só o endereço que viu."""
+    """O cliente não injeta IP; o proxy grava só o endereço que viu."""
     inc = _ler("proxy.inc")
     assert re.search(r"proxy_set_header\s+X-Forwarded-For\s+\$remote_addr;", inc)
     assert "proxy_add_x_forwarded_for" not in inc

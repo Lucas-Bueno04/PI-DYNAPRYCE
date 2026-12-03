@@ -1,4 +1,4 @@
-# CI guarda os alvos do perfil. Toda action por SHA completo;
+# Toda action por SHA completo;
 # trivy e syft rodam por imagem fixada em digest, nunca por action (incidente CVE-2026-33634).
 name: ci
 on:

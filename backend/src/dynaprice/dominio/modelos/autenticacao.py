@@ -62,7 +62,7 @@ class ParametrosDeSessao:
     tolerancia_de_reuso: timedelta = timedelta(seconds=10)
     falhas_antes_do_bloqueio: int = 5
     falhas_antes_do_bloqueio_ip: int = 20  # um escritório inteiro pode sair pelo mesmo IP
-    janela_de_falhas: timedelta = timedelta(hours=1)  # maior que o bloqueio máximo (N5)
+    janela_de_falhas: timedelta = timedelta(hours=1)  # maior que o bloqueio máximo
     bloqueio_base: timedelta = timedelta(seconds=30)
     bloqueio_maximo: timedelta = timedelta(minutes=15)
 

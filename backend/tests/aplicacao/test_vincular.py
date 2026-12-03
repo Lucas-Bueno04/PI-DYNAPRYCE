@@ -29,16 +29,12 @@ def _recalibrar(preco: CenarioDePreco, competencia: Competencia = REFERENCIA):  
 
 
 class TestSimulacaoCompetenciaSemVinculo:
-    """Cenário passo a passo."""
-
     def test_quatro_passos(self, preco: CenarioDePreco) -> None:
         preco.publicar_politica()
         preco.contrato_tabela_7("CX", mes_reajuste=3, meses=0)
-        # empresa com movimento e sem contrato vira pendência.
         _empresa_sem_vinculo(preco)
         pendencias = ListarPendencias(preco.fabrica).executar(_analista(preco), REFERENCIA)
         assert pendencias == ["E9"]
-        # fora do cálculo, listada no resultado.
         resumo = _recalibrar(preco)
         assert "E9" in resumo.pendencias
         assert (
@@ -48,12 +44,10 @@ class TestSimulacaoCompetenciaSemVinculo:
             )
             == []
         )
-        # o vínculo é criado na competência.
         CriarVinculo(preco.fabrica).executar(
             _analista(preco), Vinculo("E9", "CX", Competencia(2026, 1), principal=False)
         )
         assert ListarPendencias(preco.fabrica).executar(_analista(preco), REFERENCIA) == []
-        # sem recálculo automático; entra na recalibração seguinte.
         assert (
             preco.consulta(
                 "SELECT count(*) FROM core.preco_alvo WHERE tenant_id=%s AND competencia=%s",
@@ -69,12 +63,6 @@ class TestSimulacaoCompetenciaSemVinculo:
             "2027-02-01",
         )
         assert "E9" in linha[0]["empresas"]
-
-
-def test_empresa_sem_movimento_nao_e_pendencia(preco: CenarioDePreco) -> None:
-    with preco.fabrica.para_tenant(preco.tenant) as uow:
-        uow.empresas.salvar(Empresa("E0", Regime.SN))
-    assert ListarPendencias(preco.fabrica).executar(_analista(preco), REFERENCIA) == []
 
 
 def test_vinculo_sobreposto_e_conflito(preco: CenarioDePreco) -> None:

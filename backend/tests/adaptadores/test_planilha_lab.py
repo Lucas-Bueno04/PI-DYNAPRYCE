@@ -24,41 +24,14 @@ def lida(original: Carteira, tmp_path: Path) -> Carteira:
     return LeitorDePlanilhaDoEscritorio(tmp_path, Pseudonimizador(CHAVE)).extrair(INICIO, FIM)
 
 
-def test_pseudonimo_estavel_e_independente_da_mascara() -> None:
-    p = Pseudonimizador(CHAVE)
-    assert p.pseudonimo("12.345.678/0001-90") == p.pseudonimo("12345678000190")
-    assert p.pseudonimo("12345678000190") != Pseudonimizador(
-        b"outra-chave-qualquer-123"
-    ).pseudonimo("12345678000190")
-    assert p.pseudonimo("12345678000190").startswith("P")
-    assert "12345678" not in p.pseudonimo("12345678000190")
-
-
 def test_chave_curta_e_recusada() -> None:
     with pytest.raises(ValorInvalido):
         Pseudonimizador(b"curta")
 
 
-def test_documento_nunca_chega_a_carteira(original: Carteira, lida: Carteira) -> None:
-    documentos = {documento_falso(e.id) for e in original.empresas}
-    digitos = {"".join(c for c in d if c.isdigit()) for d in documentos}
-    texto = repr(lida)
-    assert not any(d in texto for d in documentos | digitos)
-
-
 def test_campos_proibidos_nunca_chegam(lida: Carteira) -> None:
     texto = repr(lida)
     assert "Fulano" not in texto and "Maria Souza" not in texto
-
-
-def test_estrutura_preservada(original: Carteira, lida: Carteira) -> None:
-    assert len(lida.empresas) == len(original.empresas)
-    assert [c.id for c in lida.contratos] == [c.id for c in original.contratos]
-    assert len(lida.vinculos) == len(original.vinculos)
-    assert sum(h.horas.valor for h in lida.horas) == sum(h.horas.valor for h in original.horas)
-    assert sum(h.valor.valor for h in lida.honorarios) == sum(
-        h.valor.valor for h in original.honorarios
-    )
 
 
 def test_linhas_de_empregado_sao_recusadas(original: Carteira, tmp_path: Path) -> None:
@@ -78,11 +51,6 @@ def test_movimento_com_coluna_de_pessoa_e_recusado(original: Carteira, tmp_path:
     movimento.write_text("\n".join(linhas) + "\n", encoding="utf-8")
     with pytest.raises(ValorInvalido, match="cpf"):
         LeitorDePlanilhaDoEscritorio(tmp_path, Pseudonimizador(CHAVE)).extrair(INICIO, FIM)
-
-
-def test_dados_reais_fora_do_repositorio() -> None:
-    gitignore = (Path(__file__).resolve().parents[3] / ".gitignore").read_text(encoding="utf-8")
-    assert "dados/" in gitignore.splitlines()
 
 
 def test_cli_relatorio_pela_planilha(

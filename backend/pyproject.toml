@@ -95,7 +95,7 @@ source_modules = [
 forbidden_modules = ["numpy", "pandas", "sklearn", "statsmodels", "scipy"]
 
 [[tool.importlinter.contracts]]
-name = "Estimação fora da fórmula de preço (E2): preço e casos de uso não importam os estimadores"
+name = "Estimação fora da fórmula de preço: preço e casos de uso não importam os estimadores"
 type = "forbidden"
 source_modules = ["dynaprice.dominio.precificacao", "dynaprice.aplicacao"]
 forbidden_modules = ["dynaprice.dominio.estimacao"]

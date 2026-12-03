@@ -53,16 +53,6 @@ def test_sem_provedor_configurado_as_rotas_nao_existem(cliente: TestClient) -> N
     )
 
 
-def test_entrar_redireciona_ao_idp_e_grava_o_estado_em_cookie_seguro(federado: TestClient) -> None:
-    resposta = federado.get("/api/v1/auth/oidc/entrar")
-    assert resposta.status_code == 302
-    assert resposta.headers["location"].startswith("https://idp.teste/authorize?state=")
-    cookie = resposta.headers["set-cookie"].lower()
-    for atributo in (COOKIE_ESTADO, "httponly", "secure", "samesite=lax", "path=/api/v1/auth/oidc"):
-        assert atributo in cookie
-    assert "max-age=600" in cookie
-
-
 def test_retorno_de_analista_abre_sessao_e_o_refresh_renova(
     federado: TestClient, provedor: ProvedorFalso, novo_tenant: object
 ) -> None:

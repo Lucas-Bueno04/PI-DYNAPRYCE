@@ -90,7 +90,7 @@ def _identificador(tabela: str) -> sql.Identifier:
     return sql.Identifier(esquema, nome)
 
 
-def test_passo2_leitura_do_outro_tenant_nao_retorna_linhas(
+def test_leitura_do_outro_tenant_nao_retorna_linhas(
     banco: Banco, tenant_b: UUID, app_no_tenant_a: psycopg.Connection[tuple[int]]
 ) -> None:
     with psycopg.connect(banco.superusuario) as s:
@@ -123,7 +123,7 @@ def _pode(conexao: psycopg.Connection[tuple[bool]], tabela: str, privilegio: str
     return bool(linha and linha[0])
 
 
-def test_passo3_escrita_no_outro_tenant_e_recusada(
+def test_escrita_no_outro_tenant_e_recusada(
     banco: Banco, tenant_b: UUID, app_no_tenant_a: psycopg.Connection[tuple[int]]
 ) -> None:
     with psycopg.connect(banco.superusuario) as s:
@@ -171,13 +171,13 @@ def test_alterar_e_apagar_no_outro_tenant_nao_afetam_linhas(
     app_no_tenant_a.rollback()
 
 
-def test_passo4_sem_tenant_definido_nada_aparece(banco: Banco, tenant_b: UUID) -> None:
+def test_sem_tenant_definido_nada_aparece(banco: Banco, tenant_b: UUID) -> None:
     with psycopg.connect(banco.app) as conexao:
         linha = conexao.execute("SELECT count(*) FROM core.contrato").fetchone()
     assert linha == (0,)
 
 
-def test_passo5_toda_tabela_coberta(banco: Banco) -> None:
+def test_toda_tabela_coberta(banco: Banco) -> None:
     with psycopg.connect(banco.superusuario) as s:
         linha = s.execute(
             """SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace

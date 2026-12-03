@@ -16,7 +16,7 @@ from dynaprice.dominio.precificacao.equacoes_tempo import (
     media_dos_direcionadores,
 )
 
-# Strategy: muda só esta função se o escritório decidir outra regra.
+# Muda só esta função se o escritório decidir outra regra.
 type RegraDeSegmento = Callable[[Sequence[Empresa], Empresa], Regime]
 
 _REGIMES_SIMPLES = frozenset({Regime.MEI, Regime.SN})

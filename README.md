@@ -86,7 +86,7 @@ Decisões de projeto:
 | Frontend | React 19, TypeScript, Vite, Mantine, ECharts, TanStack Query, React Router, React Hook Form e Zod |
 | Banco | PostgreSQL 18 |
 | Infraestrutura | Docker Compose, nginx como borda, scripts de backup |
-| Qualidade | pytest, hypothesis, testcontainers, ruff, mypy, import-linter, Vitest, Testing Library, Playwright, ESLint |
+| Qualidade | pytest, hypothesis, testcontainers, ruff, mypy, import-linter, Vitest, Testing Library, ESLint |
 
 ## Estrutura do repositório
 

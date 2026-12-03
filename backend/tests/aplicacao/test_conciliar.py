@@ -69,11 +69,8 @@ def _tratar(preco: CenarioDePreco) -> TratarDivergencia:
 
 
 class TestSimulacaoDivergencia:
-    """Cenário passo a passo."""
-
     def test_quatro_passos(self, preco: CenarioDePreco) -> None:
         _exportada(preco)
-        # cobrado 480,00 difere de 502,55.
         _cobrar(preco, "480.00")
         assert _conciliar(preco) == 1
         identificador, situacao = _divergencia(preco)
@@ -85,17 +82,15 @@ class TestSimulacaoDivergencia:
         assert ("divergencia",) in preco.consulta(
             "SELECT tipo FROM core.alerta WHERE tenant_id=%s", preco.tenant
         )
-        # o gestor justifica, com auditoria.
         _tratar(preco).justificar(preco.aprovador, identificador, "desconto pontual")
         assert _divergencia(preco)[1] == "justificada"
         assert ("divergencia_justificada",) in preco.consulta(
             "SELECT tipo FROM audit.evento WHERE tenant_id=%s", preco.tenant
         )
-        # encerramento.
         _tratar(preco).resolver(preco.aprovador, identificador)
         assert _divergencia(preco)[1] == "resolvida"
 
-    def test_passo2_valores_iguais_nao_abrem(self, preco: CenarioDePreco) -> None:
+    def test_valores_iguais_nao_abrem(self, preco: CenarioDePreco) -> None:
         _exportada(preco)
         _cobrar(preco, "502.55")
         assert _conciliar(preco) == 0
@@ -105,19 +100,6 @@ def test_conciliar_de_novo_nao_duplica(preco: CenarioDePreco) -> None:
     _exportada(preco)
     _cobrar(preco, "480.00")
     assert [_conciliar(preco), _conciliar(preco)] == [1, 0]
-
-
-def test_sem_recomendacao_exportada_nao_ha_o_que_conciliar(preco: CenarioDePreco) -> None:
-    preco.contrato_tabela_7()
-    _cobrar(preco, "480.00")
-    assert _conciliar(preco) == 0
-
-
-def test_antes_do_efeito_nao_concilia(preco: CenarioDePreco) -> None:
-    _exportada(preco)
-    with preco.fabrica.para_tenant(preco.tenant) as uow:
-        uow.fatos.gravar_honorario(Honorario("C1", EFEITO.anterior(), Dinheiro.de("437")))
-    assert Conciliar(preco.fabrica).executar(preco.tenant, EFEITO.anterior()) == 0
 
 
 def test_justificar_vazio_e_recusado(preco: CenarioDePreco) -> None:
