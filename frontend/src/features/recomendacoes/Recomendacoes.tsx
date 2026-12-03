@@ -41,7 +41,7 @@ export function Recomendacoes() {
       >
         {claims?.roles.includes("aprovar") && <Button variant="default" onClick={() => void exportar()}>Exportar aprovadas</Button>}
       </Cabecalho>
-      {aviso && <Alert color="tinta" variant="light">{aviso}</Alert>}
+      {aviso && <Alert color="cyan" variant="light">{aviso}</Alert>}
       {isError && <Falha>Não foi possível carregar a fila.</Falha>}
       <Card p={0}>
         <Table.ScrollContainer minWidth={620}>

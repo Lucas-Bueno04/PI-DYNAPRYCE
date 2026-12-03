@@ -59,7 +59,7 @@ export function Usuarios() {
     <Stack gap="lg">
       <Cabecalho titulo="Usuários" descricao="Quem acessa o escritório e com quais papéis. Aprovar e administrar exigem MFA." />
       {erro && <Falha>{erro}</Falha>}
-      {link && <Alert color="tinta" variant="light" title="Link de uso único (30 minutos). Envie à pessoa por um canal seguro."><Code>/redefinir?token={link}</Code></Alert>}
+      {link && <Alert color="cyan" variant="light" title="Link de uso único (30 minutos). Envie à pessoa por um canal seguro."><Code>/redefinir?token={link}</Code></Alert>}
       <Card p={0}>
         <Table.ScrollContainer minWidth={720}>
           <Table>
@@ -71,12 +71,12 @@ export function Usuarios() {
                   <Table.Td>
                     <MultiSelect aria-label={`Papéis de ${u.email}`} data={PAPEIS} value={[...u.papeis]} onChange={(v) => void trocarPapeis(u.id, v)} w={260} />
                   </Table.Td>
-                  <Table.Td><Badge variant="light" color={u.mfa_ativo ? "musgo" : "yellow"}>{u.mfa_ativo ? "Ativo" : "Pendente"}</Badge></Table.Td>
-                  <Table.Td><Badge variant="light" color={u.ativo ? "musgo" : "gray"}>{u.ativo ? "Ativo" : "Desativado"}</Badge></Table.Td>
+                  <Table.Td><Badge variant="light" color={u.mfa_ativo ? "alta" : "yellow"}>{u.mfa_ativo ? "Ativo" : "Pendente"}</Badge></Table.Td>
+                  <Table.Td><Badge variant="light" color={u.ativo ? "alta" : "gray"}>{u.ativo ? "Ativo" : "Desativado"}</Badge></Table.Td>
                   <Table.Td>
                     <Group gap="xs" wrap="nowrap" justify="flex-end">
                       <Button size="xs" variant="default" onClick={() => void gerarLink(u.id)}>Gerar link</Button>
-                      {u.ativo && <Button size="xs" variant="light" color="carimbo" onClick={() => void desativar(u.id)}>Desativar</Button>}
+                      {u.ativo && <Button size="xs" variant="light" color="baixa" onClick={() => void desativar(u.id)}>Desativar</Button>}
                     </Group>
                   </Table.Td>
                 </Table.Tr>

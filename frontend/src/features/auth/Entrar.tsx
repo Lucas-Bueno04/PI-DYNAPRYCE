@@ -8,7 +8,7 @@ import { z } from "zod";
 import { api } from "../../shared/api/cliente";
 import { definirAcesso } from "../../shared/api/sessao";
 import { Falha } from "../../shared/ui/Estados";
-import { Folha } from "./Folha";
+import { TelaDeEntrada } from "./TelaDeEntrada";
 
 const esquema = z.object({ email: z.string().min(1), senha: z.string().min(1) });
 type Credenciais = z.infer<typeof esquema>;
@@ -109,7 +109,7 @@ export function Entrar() {
   }
 
   return (
-    <Folha>
+    <TelaDeEntrada>
       {erro && <Box mb="md"><Falha>{erro}</Falha></Box>}
       {etapa.nome === "senha" && (
         <Stack component="form" gap="md" onSubmit={formulario.handleSubmit(enviarSenha)}>
@@ -164,6 +164,6 @@ export function Entrar() {
           <Button size="md" onClick={() => void navegar("/")}>Já guardei</Button>
         </Stack>
       )}
-    </Folha>
+    </TelaDeEntrada>
   );
 }

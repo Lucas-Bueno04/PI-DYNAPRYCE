@@ -1,11 +1,13 @@
 export function Marca({ tamanho }: { tamanho: number }) {
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 40 40" aria-hidden="true" className="marca">
-      <g transform="rotate(-8 20 20)" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12.1 30.4 4.3 20.2l8.8-11.5 21.5.9.8 21.3-18.3.4" />
-        <path d="m17.2 25.4 4.6-4.7 3.5 2.6 5.4-7.6" />
+      <g stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+        <path d="M11 16v16M20 10v17M4 36h32" />
+        <rect x="8" y="20" width="6" height="8" fill="currentColor" />
+        <rect x="17" y="14" width="6" height="9" fill="none" />
       </g>
-      <circle cx="11.2" cy="20.6" r="2.3" fill="var(--carimbo)" />
+      <path d="M29 4v17" stroke="var(--ambar)" strokeWidth="2" />
+      <rect x="26" y="7" width="6" height="10" fill="var(--ambar)" />
     </svg>
   );
 }

@@ -66,7 +66,7 @@ function Painel({ resultado }: { resultado: Resultado }) {
     <Card data-testid="cotacao">
       <Group gap="sm" align="baseline">
         <Text className="indicador">{moeda(resultado.preco)}</Text>
-        <Badge variant="light" color={resultado.provisorio ? "yellow" : "musgo"}>
+        <Badge variant="light" color={resultado.provisorio ? "yellow" : "alta"}>
           {resultado.provisorio ? "Provisório" : "Definitivo"}
         </Badge>
         <Text size="sm" c="dimmed">política v{resultado.politica_versao}</Text>

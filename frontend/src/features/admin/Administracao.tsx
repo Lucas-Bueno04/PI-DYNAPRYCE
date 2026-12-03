@@ -32,10 +32,10 @@ function LinhaDoConector({ conector }: { conector: Conector }) {
     <Table.Tr>
       <Table.Td fw={600}>{NOME_DA_FONTE[conector.tipo] ?? conector.tipo}</Table.Td>
       <Table.Td>
-        <Text component="span" c={conector.credencial_configurada ? "musgo" : "dimmed"}><span className="ponto" /></Text>
+        <Text component="span" c={conector.credencial_configurada ? "alta" : "dimmed"}><span className="ponto" /></Text>
         {conector.credencial_configurada ? "Credencial configurada" : "Sem credencial"}
       </Table.Td>
-      <Table.Td c={resultado === "ok" ? "musgo" : "carimbo"}>{resultado && (TEXTO_DO_TESTE[resultado] ?? "Falhou")}</Table.Td>
+      <Table.Td c={resultado === "ok" ? "alta" : "baixa"}>{resultado && (TEXTO_DO_TESTE[resultado] ?? "Falhou")}</Table.Td>
       <Table.Td ta="right"><Button size="xs" variant="default" onClick={() => void testar()}>Testar conexão</Button></Table.Td>
     </Table.Tr>
   );

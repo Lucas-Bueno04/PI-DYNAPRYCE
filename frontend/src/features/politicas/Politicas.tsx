@@ -9,7 +9,7 @@ import { Cabecalho } from "../../shared/ui/Cabecalho";
 import { Falha } from "../../shared/ui/Estados";
 import { diferencas } from "./diferencas";
 
-const COR_DO_ESTADO: Record<string, string> = { publicada: "musgo", rascunho: "yellow" };
+const COR_DO_ESTADO: Record<string, string> = { publicada: "alta", rascunho: "yellow" };
 
 export function Politicas() {
   const consultas = useQueryClient();
@@ -57,7 +57,7 @@ export function Politicas() {
                 {podePublicar && <Button onClick={() => void publicar(rascunho.versao)}>Publicar v{rascunho.versao}</Button>}
               </Group>
               {rascunho.portao_aceite === false && (
-                <Alert color="carimbo" mx="lg" mb="sm">Portão de aceite reprovado: as equações novas erram mais que as vigentes.</Alert>
+                <Alert color="baixa" mx="lg" mb="sm">Portão de aceite reprovado: as equações novas erram mais que as vigentes.</Alert>
               )}
               <Table.ScrollContainer minWidth={480}>
                 <Table>

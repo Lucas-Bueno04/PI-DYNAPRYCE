@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { api } from "../../shared/api/cliente";
 import { Falha } from "../../shared/ui/Estados";
-import { Folha } from "./Folha";
+import { TelaDeEntrada } from "./TelaDeEntrada";
 
 export function Redefinir() {
   const [parametros] = useSearchParams();
@@ -22,7 +22,7 @@ export function Redefinir() {
   }
 
   return (
-    <Folha>
+    <TelaDeEntrada>
       <Stack component="form" gap="md" onSubmit={(e) => void enviar(e)}>
         <div>
           <Title order={2}>Nova senha</Title>
@@ -32,6 +32,6 @@ export function Redefinir() {
         <PasswordInput label="Nova senha" size="md" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         <Button type="submit" size="md">Redefinir</Button>
       </Stack>
-    </Folha>
+    </TelaDeEntrada>
   );
 }

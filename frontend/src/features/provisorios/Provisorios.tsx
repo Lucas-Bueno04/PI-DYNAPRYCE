@@ -28,7 +28,7 @@ export function Provisorios({ referencia }: { referencia: string }) {
       {itens.length > 0 && (
         <>
           <Card data-testid="total" maw={420}>
-            <Kpi rotulo="Receita mensal não cobrada" valor={moeda(total)} cor="carimbo" detalhe={`em ${itens.length} contratos provisórios`} />
+            <Kpi rotulo="Receita mensal não cobrada" valor={moeda(total)} cor="baixa" detalhe={`em ${itens.length} contratos provisórios`} />
           </Card>
           <Card p={0}>
             <Table.ScrollContainer minWidth={620}>
@@ -49,7 +49,7 @@ export function Provisorios({ referencia }: { referencia: string }) {
                       <Table.Td ta="right">{i.meses}</Table.Td>
                       <Table.Td ta="right">{moeda(i.preco_vigente)}</Table.Td>
                       <Table.Td ta="right">{moeda(i.esforco)}</Table.Td>
-                      <Table.Td ta="right" c="carimbo" fw={600}>{moeda(i.diferenca)}</Table.Td>
+                      <Table.Td ta="right" c="baixa" fw={600}>{moeda(i.diferenca)}</Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>

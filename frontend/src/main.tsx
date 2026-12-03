@@ -1,6 +1,5 @@
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/fraunces/full-italic.css";
-import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource-variable/jetbrains-mono";
 import "@mantine/core/styles.css";
 import "./app/estilo.css";
 import { MantineProvider } from "@mantine/core";
@@ -17,7 +16,7 @@ const raiz = document.getElementById("raiz");
 if (raiz) {
   createRoot(raiz).render(
     <StrictMode>
-      <MantineProvider theme={tema} defaultColorScheme="auto">
+      <MantineProvider theme={tema} defaultColorScheme="dark">
         <QueryClientProvider client={consultas}>
           <BrowserRouter>
             <ProvedorDeCompetencia>

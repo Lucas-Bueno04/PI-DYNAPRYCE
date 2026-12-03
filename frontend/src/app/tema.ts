@@ -1,32 +1,31 @@
 import { createTheme, type MantineColorsTuple } from "@mantine/core";
 
-const tinta: MantineColorsTuple = [
-  "#eef2f8", "#d9e1ee", "#b1c1dc", "#87a0c9", "#6383b9", "#4c70af", "#3f66ab", "#315596", "#284b86", "#1f3a5f",
+const ambar: MantineColorsTuple = [
+  "#fff7e6", "#ffecc2", "#ffd88a", "#ffc24d", "#ffb020", "#f5a524", "#e08f0a", "#b87300", "#935b00", "#6e4400",
 ];
-const carimbo: MantineColorsTuple = [
-  "#fcefe9", "#f5ddd2", "#ebb9a4", "#e19374", "#d8724b", "#d35e33", "#d05326", "#b8441b", "#a43b16", "#8f3010",
+const alta: MantineColorsTuple = [
+  "#e8f9ef", "#c9f0d9", "#95e2b5", "#5cd28e", "#34c472", "#22b863", "#17a556", "#0d8a46", "#077038", "#03562a",
 ];
-const musgo: MantineColorsTuple = [
-  "#f1f5ec", "#e3e9da", "#c6d2b2", "#a7ba88", "#8da665", "#7c9a4f", "#739443", "#608035", "#54722c", "#46631f",
+const baixa: MantineColorsTuple = [
+  "#fdecec", "#f9cfd0", "#f19ea1", "#ea6c71", "#e4464c", "#e02f36", "#d1222a", "#b0181f", "#8f1218", "#700b11",
 ];
-const noite: MantineColorsTuple = [
-  "#e8e2d4", "#c9c3b5", "#9e998d", "#7a766c", "#4a4740", "#35332f", "#26262a", "#1d1f24", "#16181d", "#101114",
+const terminal: MantineColorsTuple = [
+  "#d9dee6", "#aab3c0", "#7d8896", "#566170", "#2a3442", "#1c2430", "#131921", "#0d1117", "#090c11", "#05070a",
 ];
-
-const SERIFADA = "'Fraunces Variable', Georgia, serif";
 
 export const tema = createTheme({
-  colors: { tinta, carimbo, musgo, dark: noite },
-  primaryColor: "tinta",
-  primaryShade: { light: 8, dark: 4 },
-  defaultRadius: "sm",
-  fontFamily: "'Instrument Sans Variable', system-ui, sans-serif",
-  fontFamilyMonospace: "ui-monospace, 'SFMono-Regular', Menlo, monospace",
-  headings: { fontFamily: SERIFADA, fontWeight: "560" },
+  colors: { ambar, alta, baixa, dark: terminal },
+  primaryColor: "ambar",
+  primaryShade: { light: 8, dark: 5 },
+  autoContrast: true,
+  defaultRadius: "xs",
+  fontFamily: "'IBM Plex Sans Variable', system-ui, sans-serif",
+  fontFamilyMonospace: "'JetBrains Mono Variable', ui-monospace, monospace",
+  headings: { fontFamily: "'IBM Plex Sans Variable', system-ui, sans-serif", fontWeight: "600" },
   components: {
-    Card: { defaultProps: { withBorder: true, radius: "md", padding: "lg" } },
+    Card: { defaultProps: { withBorder: true, radius: "sm", padding: "lg" } },
     Table: { defaultProps: { highlightOnHover: true, verticalSpacing: "sm" } },
-    Badge: { defaultProps: { radius: "sm" }, styles: { root: { textTransform: "none", fontWeight: 600 } } },
+    Badge: { defaultProps: { radius: "xs" }, styles: { root: { fontFamily: "var(--mantine-font-family-monospace)", fontWeight: 600 } } },
     Button: { styles: { root: { fontWeight: 600 } } },
   },
 });

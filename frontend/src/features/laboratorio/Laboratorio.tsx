@@ -82,7 +82,7 @@ export function Laboratorio({ referencia }: { referencia: string }) {
       />
       {isError && <Falha>Não foi possível carregar as políticas.</Falha>}
       {erro && <Falha>{erro}</Falha>}
-      {aviso && <Alert color="musgo" variant="light">{aviso}</Alert>}
+      {aviso && <Alert color="alta" variant="light">{aviso}</Alert>}
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, lg: 5 }}>
           <Card>
@@ -102,7 +102,7 @@ export function Laboratorio({ referencia }: { referencia: string }) {
               <SimpleGrid className="livro" cols={{ base: 1, sm: 3 }}>
                 <Kpi rotulo="Receita vigente" valor={moeda(resultado.receita_vigente)} />
                 <Kpi rotulo="Receita no ciclo 1" valor={moeda(resultado.receita_ciclo_1)} />
-                <Kpi rotulo="Receita no alvo" valor={moeda(resultado.receita_alvo)} cor="musgo" />
+                <Kpi rotulo="Receita no alvo" valor={moeda(resultado.receita_alvo)} cor="alta" />
               </SimpleGrid>
               <Grafico
                 opcao={{

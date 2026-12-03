@@ -19,10 +19,10 @@ const MESES = ["", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set"
 function situacao(c: Cliente): { rotulo: string; cor: string } {
   if (c.defasagem_pct === null) return { rotulo: "Sem alvo", cor: "gray" };
   const d = Number(c.defasagem_pct);
-  if (d < -15) return { rotulo: "Muito abaixo", cor: "carimbo" };
+  if (d < -15) return { rotulo: "Muito abaixo", cor: "baixa" };
   if (d < -5) return { rotulo: "Abaixo", cor: "yellow" };
-  if (d <= 5) return { rotulo: "No alvo", cor: "musgo" };
-  return { rotulo: "Acima", cor: "tinta" };
+  if (d <= 5) return { rotulo: "No alvo", cor: "alta" };
+  return { rotulo: "Acima", cor: "cyan" };
 }
 
 function filtrar(lista: Cliente[], busca: string, regime: string, faixa: string): Cliente[] {

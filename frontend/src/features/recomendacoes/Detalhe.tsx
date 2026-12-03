@@ -92,7 +92,7 @@ export function Detalhe({ item, aoFechar, aoDecidir }: Propriedades) {
         </SimpleGrid>
         <SimpleGrid cols={{ base: 1, xs: 2 }} style={{ alignItems: "end" }}>
           <Textarea label="Motivo" autosize minRows={1} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-          <Button color="carimbo" variant="light" onClick={rejeitar}>Rejeitar</Button>
+          <Button color="baixa" variant="light" onClick={rejeitar}>Rejeitar</Button>
         </SimpleGrid>
       </Stack>
     </Modal>

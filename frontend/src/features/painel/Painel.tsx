@@ -10,7 +10,7 @@ import { Grafico } from "../../shared/ui/Grafico";
 import { Kpi } from "../../shared/ui/Kpi";
 
 const COR_DOS_ESTADOS: Record<string, string> = {
-  pendente: "yellow", aprovada: "musgo", exportada: "tinta", rejeitada: "gray", expirada: "gray", falha_exportacao: "carimbo",
+  pendente: "yellow", aprovada: "alta", exportada: "cyan", rejeitada: "gray", expirada: "gray", falha_exportacao: "baixa",
 };
 const ROTULO_DOS_ESTADOS: Record<string, string> = {
   pendente: "Pendentes", aprovada: "Aprovadas", exportada: "Exportadas", rejeitada: "Rejeitadas", expirada: "Expiradas", falha_exportacao: "Falha na exportação",
@@ -25,6 +25,8 @@ function Quadro({ titulo, opcao }: { titulo: string; opcao: object }) {
   );
 }
 
+const TONS_DAS_FAIXAS = ["#e02f36", "#ea6c71", "#7d8896", "#5cd28e", "#22b863"];
+
 export function Painel() {
   const { competencia } = useCompetencia();
   const { data, isError, isLoading } = useQuery(consultaDoPainel(competencia));
@@ -37,10 +39,10 @@ export function Painel() {
 
   const serie = {
     tooltip: { trigger: "axis" },
-    grid: { left: 60, right: 16, top: 16, bottom: 28 },
-    xAxis: { type: "category", data: data.serie_receita.map((p) => rotuloDaCompetencia(p.competencia)) },
-    yAxis: { type: "value", axisLabel: { formatter: (v: number) => `${Math.round(v / 1000)} mil` } },
-    series: [{ type: "line", smooth: 0.35, areaStyle: { opacity: 0.1 }, data: data.serie_receita.map((p) => Number(p.valor)) }],
+    grid: { left: 16, right: 64, top: 16, bottom: 28 },
+    xAxis: { type: "category", boundaryGap: false, data: data.serie_receita.map((p) => rotuloDaCompetencia(p.competencia)) },
+    yAxis: { type: "value", scale: true, position: "right", axisLabel: { formatter: (v: number) => `${Math.round(v / 1000)} mil` } },
+    series: [{ type: "line", smooth: 0.2, areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(245, 165, 36, 0.3)" }, { offset: 1, color: "rgba(245, 165, 36, 0)" }] } }, data: data.serie_receita.map((p) => Number(p.valor)) }],
   };
   const regimes = {
     tooltip: { trigger: "item", formatter: "{b}: {c} contratos ({d}%)" },
@@ -49,10 +51,10 @@ export function Painel() {
   };
   const faixas = {
     tooltip: { trigger: "axis" },
-    grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
-    yAxis: { type: "category", inverse: true, data: data.faixas.map((f) => f.rotulo) },
+    grid: { left: 168, right: 24, top: 8, bottom: 24 },
+    yAxis: { type: "category", inverse: true, data: data.faixas.map((f) => f.rotulo), axisLabel: { width: 156, overflow: "break" } },
     xAxis: { type: "value", splitNumber: 3 },
-    series: [{ type: "bar", barWidth: "55%", itemStyle: { borderRadius: [0, 3, 3, 0] }, data: data.faixas.map((f) => f.contratos) }],
+    series: [{ type: "bar", barWidth: "55%", itemStyle: { borderRadius: [0, 3, 3, 0] }, data: data.faixas.map((f, i) => ({ value: f.contratos, itemStyle: { color: TONS_DAS_FAIXAS[i] } })) }],
   };
   const receitaPorRegime = {
     tooltip: { trigger: "axis" },
@@ -67,10 +69,10 @@ export function Painel() {
       <Cabecalho titulo="Painel" descricao={`Competência ${rotuloDaCompetencia(data.competencia)}`} />
       <SimpleGrid component={Card} className="livro" cols={{ base: 1, xs: 2, md: 4 }}>
         <Kpi rotulo="Receita mensal" valor={moeda(receita)} detalhe={`Alvo da política: ${moeda(data.receita_alvo)}`} />
-        <Kpi rotulo="Potencial de reajuste" valor={moeda(potencial)} cor={potencial > 0 ? "musgo" : undefined}
+        <Kpi rotulo="Potencial de reajuste" valor={moeda(potencial)} cor={potencial > 0 ? "alta" : undefined}
           detalhe={receita > 0 ? `${percentual(potencial / receita)} da receita` : undefined} />
         <Kpi rotulo="Contratos" valor={data.contratos} detalhe={`${data.empresas} empresas · ${data.provisorios} provisórios`} />
-        <Kpi rotulo="Recomendações pendentes" valor={pendentes} cor={pendentes > 0 ? "carimbo" : undefined}
+        <Kpi rotulo="Recomendações pendentes" valor={pendentes} cor={pendentes > 0 ? "ambar" : undefined}
           detalhe={data.alertas > 0 ? `${data.alertas} alertas abertos` : "Sem alertas"} />
       </SimpleGrid>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
@@ -102,7 +104,7 @@ export function Painel() {
               {data.maiores_defasagens.map((c) => (
                 <Table.Tr key={c.contrato_id}>
                   <Table.Td>{c.contrato_id}</Table.Td><Table.Td>{moeda(c.preco_vigente)}</Table.Td><Table.Td>{moeda(c.preco_alvo)}</Table.Td>
-                  <Table.Td><Text c="carimbo" fw={600}>{c.defasagem_pct}%</Text></Table.Td>
+                  <Table.Td><Text c="baixa" fw={600}>{c.defasagem_pct}%</Text></Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

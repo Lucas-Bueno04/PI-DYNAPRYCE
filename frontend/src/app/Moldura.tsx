@@ -11,6 +11,7 @@ import { consultaDoPainel } from "../shared/api/consultas";
 import { limparSessao, useClaims } from "../shared/api/sessao";
 import { Marca } from "../shared/ui/Marca";
 import { rotuloDaCompetencia, useCompetencia } from "./competencia";
+import { Fita } from "./Fita";
 
 interface Item { para: string; rotulo: string }
 interface Grupo { titulo: string; itens: Item[] }
@@ -87,14 +88,14 @@ export function Moldura() {
   }
 
   return (
-    <AppShell header={{ height: 62 }} navbar={{ width: 240, breakpoint: "sm", collapsed: { mobile: !aberto } }} padding="lg">
+    <AppShell header={{ height: 92 }} navbar={{ width: 240, breakpoint: "sm", collapsed: { mobile: !aberto } }} padding="lg">
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+        <Group h={61} px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             <Burger opened={aberto} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Abrir menu" />
             <Group renderRoot={(props) => <Link to="/" {...props} />} gap={8} wrap="nowrap" c="inherit" td="none" aria-label="DynaPrice, início">
-              <Marca tamanho={30} />
-              <Text component="span" className="marca-nome" visibleFrom="xs">Dyna<em>Price</em></Text>
+              <Marca tamanho={28} />
+              <Text component="span" className="marca-nome" visibleFrom="xs">Dyna<span>Price</span></Text>
             </Group>
           </Group>
           <Group gap="sm" wrap="nowrap">
@@ -114,7 +115,7 @@ export function Moldura() {
             </ActionIcon>
             <Menu position="bottom-end" width={220}>
               <Menu.Target>
-                <ActionIcon variant="subtle" size="lg" radius="xl" aria-label="Conta"><Avatar size="sm" color="tinta" /></ActionIcon>
+                <ActionIcon variant="subtle" size="lg" radius="xl" aria-label="Conta"><Avatar size="sm" color="ambar" /></ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>Papéis: {claims?.roles.join(", ") || "—"}</Menu.Label>
@@ -123,6 +124,7 @@ export function Moldura() {
             </Menu>
           </Group>
         </Group>
+        <Fita />
       </AppShell.Header>
       <AppShell.Navbar p="sm">
         <ScrollArea>
@@ -138,7 +140,7 @@ export function Moldura() {
           </Stack>
         </ScrollArea>
       </AppShell.Navbar>
-      <AppShell.Main><div key={pathname} className="folha"><Outlet /></div></AppShell.Main>
+      <AppShell.Main><div key={pathname} className="pagina"><Outlet /></div></AppShell.Main>
     </AppShell>
   );
 }
