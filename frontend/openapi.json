@@ -461,6 +461,29 @@
         "title": "Regime",
         "type": "string"
       },
+      "RespostaAgrupamento": {
+        "properties": {
+          "contratos": {
+            "title": "Contratos",
+            "type": "integer"
+          },
+          "receita": {
+            "title": "Receita",
+            "type": "string"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rotulo",
+          "contratos",
+          "receita"
+        ],
+        "title": "RespostaAgrupamento",
+        "type": "object"
+      },
       "RespostaAlerta": {
         "properties": {
           "criado_em": {
@@ -656,6 +679,63 @@
         "title": "RespostaConfirmacao",
         "type": "object"
       },
+      "RespostaContratoEmRisco": {
+        "properties": {
+          "anos_ate_o_alvo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anos Ate O Alvo"
+          },
+          "contrato_id": {
+            "title": "Contrato Id",
+            "type": "string"
+          },
+          "excesso_anual": {
+            "title": "Excesso Anual",
+            "type": "string"
+          },
+          "excesso_pct": {
+            "title": "Excesso Pct",
+            "type": "string"
+          },
+          "preco_alvo": {
+            "title": "Preco Alvo",
+            "type": "string"
+          },
+          "preco_vigente": {
+            "title": "Preco Vigente",
+            "type": "string"
+          },
+          "regime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regime"
+          }
+        },
+        "required": [
+          "contrato_id",
+          "regime",
+          "preco_vigente",
+          "preco_alvo",
+          "excesso_pct",
+          "excesso_anual",
+          "anos_ate_o_alvo"
+        ],
+        "title": "RespostaContratoEmRisco",
+        "type": "object"
+      },
       "RespostaCotacao": {
         "properties": {
           "decomposicao": {
@@ -749,6 +829,34 @@
         "title": "RespostaDivergencia",
         "type": "object"
       },
+      "RespostaEmpresaDoContrato": {
+        "properties": {
+          "desde": {
+            "title": "Desde",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "boolean"
+          },
+          "regime": {
+            "title": "Regime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "regime",
+          "principal",
+          "desde"
+        ],
+        "title": "RespostaEmpresaDoContrato",
+        "type": "object"
+      },
       "RespostaEntrar": {
         "properties": {
           "cadastro_mfa_requerido": {
@@ -797,6 +905,62 @@
           "contratos"
         ],
         "title": "RespostaFaixa",
+        "type": "object"
+      },
+      "RespostaFicha": {
+        "properties": {
+          "cliente": {
+            "$ref": "#/components/schemas/RespostaCliente"
+          },
+          "empresas": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaEmpresaDoContrato"
+            },
+            "title": "Empresas",
+            "type": "array"
+          },
+          "historico": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaPontoDaFicha"
+            },
+            "title": "Historico",
+            "type": "array"
+          },
+          "horas_por_departamento": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Horas Por Departamento",
+            "type": "object"
+          },
+          "meses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meses"
+          },
+          "recomendacoes": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaRecomendacaoDaFicha"
+            },
+            "title": "Recomendacoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cliente",
+          "empresas",
+          "horas_por_departamento",
+          "meses",
+          "historico",
+          "recomendacoes"
+        ],
+        "title": "RespostaFicha",
         "type": "object"
       },
       "RespostaImportacao": {
@@ -947,6 +1111,73 @@
         "title": "RespostaPainel",
         "type": "object"
       },
+      "RespostaPainelDeChurn": {
+        "properties": {
+          "cobranca_interrompida": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cobranca Interrompida",
+            "type": "array"
+          },
+          "contratos": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaContratoEmRisco"
+            },
+            "title": "Contratos",
+            "type": "array"
+          },
+          "excesso_anual": {
+            "title": "Excesso Anual",
+            "type": "string"
+          },
+          "faixas": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaAgrupamento"
+            },
+            "title": "Faixas",
+            "type": "array"
+          },
+          "participacao_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participacao Pct"
+          },
+          "por_regime": {
+            "items": {
+              "$ref": "#/components/schemas/RespostaAgrupamento"
+            },
+            "title": "Por Regime",
+            "type": "array"
+          },
+          "receita_em_risco": {
+            "title": "Receita Em Risco",
+            "type": "string"
+          },
+          "receita_mensal": {
+            "title": "Receita Mensal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receita_mensal",
+          "receita_em_risco",
+          "participacao_pct",
+          "excesso_anual",
+          "contratos",
+          "faixas",
+          "por_regime",
+          "cobranca_interrompida"
+        ],
+        "title": "RespostaPainelDeChurn",
+        "type": "object"
+      },
       "RespostaPolitica": {
         "properties": {
           "documento": {
@@ -1012,6 +1243,43 @@
           "valor"
         ],
         "title": "RespostaPonto",
+        "type": "object"
+      },
+      "RespostaPontoDaFicha": {
+        "properties": {
+          "cobrado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cobrado"
+          },
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "preco_alvo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preco Alvo"
+          }
+        },
+        "required": [
+          "competencia",
+          "preco_alvo",
+          "cobrado"
+        ],
+        "title": "RespostaPontoDaFicha",
         "type": "object"
       },
       "RespostaProvisorio": {
@@ -1107,6 +1375,44 @@
           "decomposicao"
         ],
         "title": "RespostaRecomendacao",
+        "type": "object"
+      },
+      "RespostaRecomendacaoDaFicha": {
+        "properties": {
+          "competencia": {
+            "title": "Competencia",
+            "type": "string"
+          },
+          "efeito": {
+            "title": "Efeito",
+            "type": "string"
+          },
+          "estado": {
+            "title": "Estado",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "preco_proposto": {
+            "title": "Preco Proposto",
+            "type": "string"
+          },
+          "preco_vigente": {
+            "title": "Preco Vigente",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "competencia",
+          "efeito",
+          "estado",
+          "preco_vigente",
+          "preco_proposto"
+        ],
+        "title": "RespostaRecomendacaoDaFicha",
         "type": "object"
       },
       "RespostaRedefinicao": {
@@ -1950,6 +2256,64 @@
         "x-papel": "ver_carteira"
       }
     },
+    "/api/v1/clientes/{contrato_id}": {
+      "get": {
+        "operationId": "ficha_do_cliente_api_v1_clientes__contrato_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contrato_id",
+            "required": true,
+            "schema": {
+              "title": "Contrato Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "competencia",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}$",
+              "title": "Competencia",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFicha"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ficha Do Cliente",
+        "tags": [
+          "carteira"
+        ],
+        "x-papel": "ver_carteira"
+      }
+    },
     "/api/v1/conectores": {
       "get": {
         "operationId": "listar_conectores_api_v1_conectores_get",
@@ -2596,6 +2960,55 @@
           "operacao"
         ],
         "x-papel": "gerir_usuarios"
+      }
+    },
+    "/api/v1/paineis/churn": {
+      "get": {
+        "operationId": "painel_de_churn_api_v1_paineis_churn_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "competencia",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}$",
+              "title": "Competencia",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaPainelDeChurn"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Painel De Churn",
+        "tags": [
+          "carteira"
+        ],
+        "x-papel": "ver_carteira"
       }
     },
     "/api/v1/painel": {

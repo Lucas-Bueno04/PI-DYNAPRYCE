@@ -47,9 +47,11 @@ from dynaprice.aplicacao.casos_de_uso.cotar import CotarServico, ReproduzirCotac
 from dynaprice.aplicacao.casos_de_uso.decidir import DecidirRecomendacao
 from dynaprice.aplicacao.casos_de_uso.diagnostico import ConsultarDiagnostico
 from dynaprice.aplicacao.casos_de_uso.exportar import SolicitarExportacao, TentarExportarDeNovo
+from dynaprice.aplicacao.casos_de_uso.ficha import ConsultarFicha
 from dynaprice.aplicacao.casos_de_uso.importar import ImportarPlanilha
 from dynaprice.aplicacao.casos_de_uso.politicas import CriarRascunhoDePolitica, PublicarPolitica
 from dynaprice.aplicacao.casos_de_uso.provisorios import ProvisoriosAbaixoDoEsforco
+from dynaprice.aplicacao.casos_de_uso.risco import ConsultarPainelDeChurn
 from dynaprice.aplicacao.casos_de_uso.vincular import CriarVinculo, ListarPendencias
 from dynaprice.aplicacao.politica_em_memoria import PoliticaEmMemoria
 from dynaprice.aplicacao.portas import HashDeSenha, Relogio
@@ -155,6 +157,8 @@ def montar_casos(
         reproduzir_cotacao=ReproduzirCotacao(fabrica),
         provisorios=ProvisoriosAbaixoDoEsforco(fabrica),
         listar_clientes=ListarClientes(fabrica),
+        ficha=ConsultarFicha(fabrica),
+        painel_de_churn=ConsultarPainelDeChurn(fabrica),
         painel=ConsultarPainel(fabrica),
     )
 

@@ -34,6 +34,7 @@ from dynaprice.dominio.precificacao.inferencia import (
 )
 from dynaprice.dominio.precificacao.nucleo import NucleoDePreco
 from dynaprice.dominio.precificacao.politica import PoliticaDePreco, PrecoAlvo
+from dynaprice.dominio.precificacao.risco import RiscoDePerda, avaliar_risco_de_perda
 from dynaprice.dominio.precificacao.tarifa import (
     EstimadorDeTarifa,
     ObservacaoDeTarifa,
@@ -78,10 +79,12 @@ __all__ = [
     "RegraDeSegmento",
     "RegraDeTransicao",
     "ResultadoDaAgregacao",
+    "RiscoDePerda",
     "TarifaAncoradaEmCusto",
     "TarifaPorPrecoRevelado",
     "TarifaPorReceitaAlvo",
     "arredondamento_da_politica",
+    "avaliar_risco_de_perda",
     "ciclos_ate_o_alvo",
     "empresas_sem_vinculo",
     "fator_de_credibilidade",

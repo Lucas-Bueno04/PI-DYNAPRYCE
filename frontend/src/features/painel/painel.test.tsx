@@ -31,7 +31,7 @@ describe("painel", () => {
     expect(await screen.findByText("Receita mensal")).toBeInTheDocument();
     expect(screen.getByText(/R\$\s*4\.000,00/)).toBeInTheDocument();
     expect(screen.getByText("Potencial de reajuste")).toBeInTheDocument();
-    expect(screen.getAllByTestId("grafico")).toHaveLength(4);
+    expect(screen.getAllByTestId("grafico")).toHaveLength(3);
     expect(screen.getByText("C0007")).toBeInTheDocument();
     expect(pedidos[0]?.caminho).toBe("/api/v1/painel");
   });

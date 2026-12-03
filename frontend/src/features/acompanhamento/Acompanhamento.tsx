@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Group, Modal, Stack, Table, Tabs, Text, Textarea } from "@mantine/core";
+import { Badge, Button, Card, Checkbox, Modal, Select, Stack, Table, Tabs, Text, TextInput, Textarea } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
@@ -111,8 +111,50 @@ function Alertas() {
   );
 }
 
+const PAPEIS_QUE_VINCULAM = ["analisar", "administrar"];
+
+function Vincular({ empresa, aoFechar }: { empresa: string | null; aoFechar: () => void }) {
+  const { competencia } = useCompetencia();
+  const consultas = useQueryClient();
+  const [contrato, setContrato] = useState<string | null>(null);
+  const [desde, setDesde] = useState(competencia);
+  const [principal, setPrincipal] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const { data } = useQuery({
+    queryKey: ["clientes", competencia],
+    queryFn: async () => dadosOuErro(await api.GET("/api/v1/clientes", { params: { query: { competencia } } })),
+    enabled: empresa !== null,
+  });
+
+  async function vincular() {
+    if (!empresa || !contrato) return setErro("Escolha o contrato.");
+    const { response } = await api.POST("/api/v1/vinculos", {
+      body: { empresa_id: empresa, contrato_id: contrato, desde, principal },
+    });
+    if (!response.ok) return setErro("Não foi possível vincular. Confira a competência (AAAA-MM).");
+    void consultas.invalidateQueries({ queryKey: ["pendencias"] });
+    setContrato(null); setPrincipal(false); setErro(null);
+    aoFechar();
+  }
+
+  return (
+    <Modal opened={empresa !== null} onClose={aoFechar} title={`Vincular ${empresa ?? ""} a um contrato`}>
+      <Stack>
+        {erro && <Falha>{erro}</Falha>}
+        <Select label="Contrato" placeholder="Busque pelo código" searchable value={contrato} onChange={setContrato}
+          data={(data ?? []).map((c) => ({ value: c.contrato_id, label: `${c.contrato_id} · ${c.regime ?? "sem regime"}` }))} />
+        <TextInput label="Vinculada desde" description="Competência no formato AAAA-MM" value={desde} onChange={(e) => setDesde(e.target.value)} />
+        <Checkbox label="É a empresa principal do contrato (define o regime)" checked={principal} onChange={(e) => setPrincipal(e.currentTarget.checked)} />
+        <Button onClick={() => void vincular()}>Vincular</Button>
+      </Stack>
+    </Modal>
+  );
+}
+
 function Pendencias() {
   const { competencia } = useCompetencia();
+  const podeVincular = useClaims()?.roles.some((papel) => PAPEIS_QUE_VINCULAM.includes(papel)) ?? false;
+  const [empresa, setEmpresa] = useState<string | null>(null);
   const { data, isError, isLoading } = useQuery({
     queryKey: ["pendencias", competencia],
     queryFn: async () =>
@@ -121,11 +163,20 @@ function Pendencias() {
   if (isLoading) return <Carregando />;
   if (isError || !data) return <Falha>Não foi possível carregar as pendências.</Falha>;
   return (
-    <Card>
-      <Text fw={600} mb="xs">Empresas sem vínculo a contrato em {rotuloDaCompetencia(competencia)}</Text>
-      {data.length === 0 ? <Text c="dimmed">Nenhuma pendência.</Text> : (
-        <Group gap="xs">{data.map((p) => <Badge key={p} variant="outline">{p}</Badge>)}</Group>
-      )}
+    <Card p={0}>
+      <Text fw={600} p="md">Empresas com movimento e sem contrato em {rotuloDaCompetencia(competencia)}</Text>
+      <Table>
+        <Table.Tbody>
+          {data.map((p) => (
+            <Table.Tr key={p}>
+              <Table.Td fw={600}>{p}</Table.Td>
+              <Table.Td ta="right">{podeVincular && <Button size="xs" onClick={() => setEmpresa(p)}>Vincular</Button>}</Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+      {data.length === 0 && <Text className="vazio-tabela">Nenhuma pendência. Toda empresa com movimento tem contrato.</Text>}
+      <Vincular empresa={empresa} aoFechar={() => setEmpresa(null)} />
     </Card>
   );
 }
@@ -133,12 +184,12 @@ function Pendencias() {
 export function Acompanhamento() {
   return (
     <Stack gap="lg">
-      <Cabecalho titulo="Acompanhamento" descricao="O que escapou do combinado: cobranças diferentes do aprovado, alertas do sistema e empresas sem contrato." />
+      <Cabecalho titulo="Acompanhamento" descricao="O que escapou do combinado: cobranças diferentes do aprovado, alertas do sistema e empresas que ainda não pertencem a um contrato." />
       <Tabs defaultValue="divergencias" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="divergencias">Divergências</Tabs.Tab>
           <Tabs.Tab value="alertas">Alertas</Tabs.Tab>
-          <Tabs.Tab value="pendencias">Vínculos pendentes</Tabs.Tab>
+          <Tabs.Tab value="pendencias">Vínculos</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="divergencias" pt="md"><Divergencias /></Tabs.Panel>
         <Tabs.Panel value="alertas" pt="md"><Alertas /></Tabs.Panel>

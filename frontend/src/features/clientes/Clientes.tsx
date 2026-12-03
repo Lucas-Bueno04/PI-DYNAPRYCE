@@ -1,20 +1,19 @@
-import { Badge, Card, Drawer, Group, NativeSelect, Pagination, SimpleGrid, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Badge, Card, Group, NativeSelect, Pagination, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
 import { api } from "../../shared/api/cliente";
 import { dadosOuErro } from "../../shared/api/resposta";
 import type { components } from "../../shared/api/esquema";
 import { moeda } from "../../shared/lib/formato";
 import { Cabecalho } from "../../shared/ui/Cabecalho";
-import { Campo } from "../../shared/ui/Campo";
 import { Carregando, Falha } from "../../shared/ui/Estados";
 
 type Cliente = components["schemas"]["RespostaCliente"];
 type Ordem = "contrato" | "vigente" | "defasagem";
 
 const POR_PAGINA = 20;
-const MESES = ["", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 function situacao(c: Cliente): { rotulo: string; cor: string } {
   if (c.defasagem_pct === null) return { rotulo: "Sem alvo", cor: "gray" };
@@ -42,33 +41,6 @@ function ordenar(lista: Cliente[], ordem: Ordem): Cliente[] {
   return copia.sort((a, b) => a.contrato_id.localeCompare(b.contrato_id));
 }
 
-function Detalhe({ cliente, aoFechar }: { cliente: Cliente | null; aoFechar: () => void }) {
-  return (
-    <Drawer opened={cliente !== null} onClose={aoFechar} position="right" size="md" title={cliente ? `Contrato ${cliente.contrato_id}` : ""}>
-      {cliente && (
-        <Stack>
-          <Group>
-            <Badge variant="light" color={situacao(cliente).cor}>{situacao(cliente).rotulo}</Badge>
-            {cliente.provisorio && <Badge variant="outline" color="gray">Provisório</Badge>}
-            {cliente.recomendacao && <Badge variant="light">Recomendação {cliente.recomendacao}</Badge>}
-          </Group>
-          <SimpleGrid cols={2}>
-            <Campo rotulo="Preço vigente" valor={moeda(cliente.preco_vigente)} />
-            <Campo rotulo="Preço-alvo" valor={moeda(cliente.preco_alvo)} />
-            <Campo rotulo="Defasagem" valor={cliente.defasagem_pct === null ? "—" : `${cliente.defasagem_pct}%`} />
-            <Campo rotulo="Cobrado no mês" valor={moeda(cliente.cobrado)} />
-            <Campo rotulo="Regime" valor={cliente.regime ?? "—"} />
-            <Campo rotulo="Empresas no contrato" valor={String(cliente.empresas)} />
-            <Campo rotulo="Mês de reajuste" valor={cliente.mes_reajuste ? (MESES[cliente.mes_reajuste] ?? "—") : "—"} />
-            <Campo rotulo="κ (ajuste comercial)" valor={cliente.kappa} />
-          </SimpleGrid>
-          <Text size="sm" c="dimmed">A identificação é um pseudônimo: o sistema não guarda nome nem CNPJ do cliente.</Text>
-        </Stack>
-      )}
-    </Drawer>
-  );
-}
-
 export function Clientes() {
   const { competencia } = useCompetencia();
   const [busca, setBusca] = useState("");
@@ -76,7 +48,7 @@ export function Clientes() {
   const [faixa, setFaixa] = useState("");
   const [ordem, setOrdem] = useState<Ordem>("contrato");
   const [pagina, setPagina] = useState(1);
-  const [aberto, setAberto] = useState<Cliente | null>(null);
+  const navegar = useNavigate();
 
   const { data, isError, isLoading } = useQuery({
     queryKey: ["clientes", competencia],
@@ -115,7 +87,7 @@ export function Clientes() {
             </Table.Thead>
             <Table.Tbody>
               {fatia.map((c) => (
-                <Table.Tr key={c.contrato_id} data-clicavel onClick={() => setAberto(c)}>
+                <Table.Tr key={c.contrato_id} data-clicavel onClick={() => navegar(`/clientes/${c.contrato_id}`)}>
                   <Table.Td fw={600}>{c.contrato_id}{c.provisorio && <Badge ml="xs" size="xs" variant="outline" color="gray">prov.</Badge>}</Table.Td>
                   <Table.Td>{c.regime ?? "—"}</Table.Td>
                   <Table.Td ta="right">{c.empresas}</Table.Td>
@@ -131,7 +103,6 @@ export function Clientes() {
         {fatia.length === 0 && <Text className="vazio-tabela">Nenhum contrato com esses filtros.</Text>}
       </Card>
       {paginas > 1 && <Pagination value={atual} onChange={setPagina} total={paginas} />}
-      <Detalhe cliente={aberto} aoFechar={() => setAberto(null)} />
     </Stack>
   );
 }

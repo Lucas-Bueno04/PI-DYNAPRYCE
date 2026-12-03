@@ -4,7 +4,9 @@ from dynaprice.aplicacao.casos_de_uso import (
     BaixarLote,
     ConfigurarConector,
     ConsultarDiagnostico,
+    ConsultarFicha,
     ConsultarPainel,
+    ConsultarPainelDeChurn,
     CotarServico,
     CriarRascunhoDePolitica,
     CriarVinculo,
@@ -53,4 +55,6 @@ class CasosDeUso:
     reproduzir_cotacao: ReproduzirCotacao
     provisorios: ProvisoriosAbaixoDoEsforco
     listar_clientes: ListarClientes
+    ficha: ConsultarFicha
+    painel_de_churn: ConsultarPainelDeChurn
     painel: ConsultarPainel

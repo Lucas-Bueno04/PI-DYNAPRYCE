@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clientes/{contrato_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ficha Do Cliente */
+        get: operations["ficha_do_cliente_api_v1_clientes__contrato_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/conectores": {
         parameters: {
             query?: never;
@@ -506,6 +523,23 @@ export interface paths {
         };
         /** Metricas */
         get: operations["metricas_api_v1_metricas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/paineis/churn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Painel De Churn */
+        get: operations["painel_de_churn_api_v1_paineis_churn_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -915,6 +949,15 @@ export interface components {
          * @enum {string}
          */
         Regime: "MEI" | "SN" | "LP" | "LR";
+        /** RespostaAgrupamento */
+        RespostaAgrupamento: {
+            /** Contratos */
+            contratos: number;
+            /** Receita */
+            receita: string;
+            /** Rotulo */
+            rotulo: string;
+        };
         /** RespostaAlerta */
         RespostaAlerta: {
             /** Criado Em */
@@ -975,6 +1018,23 @@ export interface components {
             codigos_de_recuperacao: string[];
             tokens: components["schemas"]["RespostaTokens"];
         };
+        /** RespostaContratoEmRisco */
+        RespostaContratoEmRisco: {
+            /** Anos Ate O Alvo */
+            anos_ate_o_alvo: number | null;
+            /** Contrato Id */
+            contrato_id: string;
+            /** Excesso Anual */
+            excesso_anual: string;
+            /** Excesso Pct */
+            excesso_pct: string;
+            /** Preco Alvo */
+            preco_alvo: string;
+            /** Preco Vigente */
+            preco_vigente: string;
+            /** Regime */
+            regime: string | null;
+        };
         /** RespostaCotacao */
         RespostaCotacao: {
             /** Decomposicao */
@@ -1021,6 +1081,17 @@ export interface components {
             /** Situacao */
             situacao: string;
         };
+        /** RespostaEmpresaDoContrato */
+        RespostaEmpresaDoContrato: {
+            /** Desde */
+            desde: string;
+            /** Id */
+            id: string;
+            /** Principal */
+            principal: boolean;
+            /** Regime */
+            regime: string;
+        };
         /** RespostaEntrar */
         RespostaEntrar: {
             /**
@@ -1038,6 +1109,22 @@ export interface components {
             contratos: number;
             /** Rotulo */
             rotulo: string;
+        };
+        /** RespostaFicha */
+        RespostaFicha: {
+            cliente: components["schemas"]["RespostaCliente"];
+            /** Empresas */
+            empresas: components["schemas"]["RespostaEmpresaDoContrato"][];
+            /** Historico */
+            historico: components["schemas"]["RespostaPontoDaFicha"][];
+            /** Horas Por Departamento */
+            horas_por_departamento: {
+                [key: string]: string;
+            };
+            /** Meses */
+            meses: number | null;
+            /** Recomendacoes */
+            recomendacoes: components["schemas"]["RespostaRecomendacaoDaFicha"][];
         };
         /** RespostaImportacao */
         RespostaImportacao: {
@@ -1090,6 +1177,25 @@ export interface components {
             /** Serie Receita */
             serie_receita: components["schemas"]["RespostaPonto"][];
         };
+        /** RespostaPainelDeChurn */
+        RespostaPainelDeChurn: {
+            /** Cobranca Interrompida */
+            cobranca_interrompida: string[];
+            /** Contratos */
+            contratos: components["schemas"]["RespostaContratoEmRisco"][];
+            /** Excesso Anual */
+            excesso_anual: string;
+            /** Faixas */
+            faixas: components["schemas"]["RespostaAgrupamento"][];
+            /** Participacao Pct */
+            participacao_pct: string | null;
+            /** Por Regime */
+            por_regime: components["schemas"]["RespostaAgrupamento"][];
+            /** Receita Em Risco */
+            receita_em_risco: string;
+            /** Receita Mensal */
+            receita_mensal: string;
+        };
         /** RespostaPolitica */
         RespostaPolitica: {
             /** Documento */
@@ -1113,6 +1219,15 @@ export interface components {
             competencia: string;
             /** Valor */
             valor: string;
+        };
+        /** RespostaPontoDaFicha */
+        RespostaPontoDaFicha: {
+            /** Cobrado */
+            cobrado: string | null;
+            /** Competencia */
+            competencia: string;
+            /** Preco Alvo */
+            preco_alvo: string | null;
         };
         /** RespostaProvisorio */
         RespostaProvisorio: {
@@ -1153,6 +1268,21 @@ export interface components {
             trajetoria: string[];
             /** Versao */
             versao: number;
+        };
+        /** RespostaRecomendacaoDaFicha */
+        RespostaRecomendacaoDaFicha: {
+            /** Competencia */
+            competencia: string;
+            /** Efeito */
+            efeito: string;
+            /** Estado */
+            estado: string;
+            /** Id */
+            id: string;
+            /** Preco Proposto */
+            preco_proposto: string;
+            /** Preco Vigente */
+            preco_vigente: string;
         };
         /** RespostaRedefinicao */
         RespostaRedefinicao: {
@@ -1677,6 +1807,39 @@ export interface operations {
             };
         };
     };
+    ficha_do_cliente_api_v1_clientes__contrato_id__get: {
+        parameters: {
+            query: {
+                competencia: string;
+            };
+            header?: never;
+            path: {
+                contrato_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaFicha"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_conectores_api_v1_conectores_get: {
         parameters: {
             query?: never;
@@ -2108,6 +2271,37 @@ export interface operations {
                             [key: string]: number;
                         };
                     };
+                };
+            };
+        };
+    };
+    painel_de_churn_api_v1_paineis_churn_get: {
+        parameters: {
+            query: {
+                competencia: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaPainelDeChurn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

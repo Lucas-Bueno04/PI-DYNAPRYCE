@@ -1,6 +1,6 @@
 import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { rotuloDaCompetencia, useCompetencia } from "../../app/competencia";
 import { consultaDoPainel } from "../../shared/api/consultas";
 import { moeda, percentual } from "../../shared/lib/formato";
@@ -29,6 +29,7 @@ const TONS_DAS_FAIXAS = ["#e02f36", "#ea6c71", "#7d8896", "#5cd28e", "#22b863"];
 
 export function Painel() {
   const { competencia } = useCompetencia();
+  const navegar = useNavigate();
   const { data, isError, isLoading } = useQuery(consultaDoPainel(competencia));
   if (isLoading) return <Carregando />;
   if (isError || !data) return <Falha>Não foi possível carregar o painel.</Falha>;
@@ -56,13 +57,6 @@ export function Painel() {
     xAxis: { type: "value", splitNumber: 3 },
     series: [{ type: "bar", barWidth: "55%", itemStyle: { borderRadius: [0, 3, 3, 0] }, data: data.faixas.map((f, i) => ({ value: f.contratos, itemStyle: { color: TONS_DAS_FAIXAS[i] } })) }],
   };
-  const receitaPorRegime = {
-    tooltip: { trigger: "axis" },
-    grid: { left: 60, right: 16, top: 16, bottom: 28 },
-    xAxis: { type: "category", data: data.por_regime.map((r) => r.regime) },
-    yAxis: { type: "value", axisLabel: { formatter: (v: number) => `${Math.round(v / 1000)} mil` } },
-    series: [{ type: "bar", data: data.por_regime.map((r) => Number(r.receita)) }],
-  };
 
   return (
     <Stack gap="lg">
@@ -75,11 +69,10 @@ export function Painel() {
         <Kpi rotulo="Recomendações pendentes" valor={pendentes} cor={pendentes > 0 ? "ambar" : undefined}
           detalhe={data.alertas > 0 ? `${data.alertas} alertas abertos` : "Sem alertas"} />
       </SimpleGrid>
+      <Quadro titulo="Receita de honorários (12 meses)" opcao={serie} />
       <SimpleGrid cols={{ base: 1, md: 2 }}>
-        <Quadro titulo="Receita de honorários (12 meses)" opcao={serie} />
         <Quadro titulo="Contratos por regime" opcao={regimes} />
         <Quadro titulo="Preço vigente frente ao alvo" opcao={faixas} />
-        <Quadro titulo="Receita por regime" opcao={receitaPorRegime} />
       </SimpleGrid>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
         <Card>
@@ -102,8 +95,8 @@ export function Painel() {
             <Table.Thead><Table.Tr><Table.Th>Contrato</Table.Th><Table.Th>Vigente</Table.Th><Table.Th>Alvo</Table.Th><Table.Th>Defasagem</Table.Th></Table.Tr></Table.Thead>
             <Table.Tbody>
               {data.maiores_defasagens.map((c) => (
-                <Table.Tr key={c.contrato_id}>
-                  <Table.Td>{c.contrato_id}</Table.Td><Table.Td>{moeda(c.preco_vigente)}</Table.Td><Table.Td>{moeda(c.preco_alvo)}</Table.Td>
+                <Table.Tr key={c.contrato_id} data-clicavel onClick={() => navegar(`/clientes/${c.contrato_id}`)}>
+                  <Table.Td fw={600}>{c.contrato_id}</Table.Td><Table.Td>{moeda(c.preco_vigente)}</Table.Td><Table.Td>{moeda(c.preco_alvo)}</Table.Td>
                   <Table.Td><Text c="baixa" fw={600}>{c.defasagem_pct}%</Text></Table.Td>
                 </Table.Tr>
               ))}

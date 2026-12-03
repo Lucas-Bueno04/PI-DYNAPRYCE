@@ -245,12 +245,6 @@ body {
   transform: translateY(-1px);
 }
 
-.editor textarea {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-
 @keyframes surgir {
   from { opacity: 0; transform: translateY(6px); }
 }

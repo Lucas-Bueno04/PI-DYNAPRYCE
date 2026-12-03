@@ -117,7 +117,9 @@ def _ultima_recomendacao(uow: UnidadeDeTrabalho) -> dict[str, str]:
     return {contrato_id: estado for contrato_id, (_, estado) in ultima.items()}
 
 
-def _linhas(uow: UnidadeDeTrabalho, competencia: Competencia) -> tuple[LinhaDeCliente, ...]:
+def linhas_da_carteira(
+    uow: UnidadeDeTrabalho, competencia: Competencia
+) -> tuple[LinhaDeCliente, ...]:
     empresas = {e.id: e for e in uow.empresas.listar()}
     ativos = _vinculos_ativos(uow.vinculos.listar(), competencia)
     alvos = {a.contrato_id: a.preco_alvo for a in uow.precos_alvo.da_competencia(competencia)}
@@ -165,7 +167,7 @@ class ListarClientes:
     def executar(self, principal: Principal, competencia: Competencia) -> Sequence[LinhaDeCliente]:
         autorizar(principal, Acao.VER_CARTEIRA)
         with self._fabrica.para_tenant(principal.tenant_id) as uow:
-            return _linhas(uow, competencia)
+            return linhas_da_carteira(uow, competencia)
 
 
 class ConsultarPainel:
@@ -175,7 +177,7 @@ class ConsultarPainel:
     def executar(self, principal: Principal, competencia: Competencia) -> Painel:
         autorizar(principal, Acao.VER_CARTEIRA)
         with self._fabrica.para_tenant(principal.tenant_id) as uow:
-            linhas = _linhas(uow, competencia)
+            linhas = linhas_da_carteira(uow, competencia)
             totais = _receita_por_mes(uow, competencia)
             recomendacoes = Counter(r.estado.value for r in uow.recomendacoes.listar())
             divergencias = Counter(d.situacao.value for d in uow.divergencias.listar())

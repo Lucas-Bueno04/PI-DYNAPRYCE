@@ -19,26 +19,17 @@ interface Grupo { titulo: string; itens: Item[] }
 function grupos(administra: boolean): Grupo[] {
   return [
     { titulo: "Visão geral", itens: [{ para: "/", rotulo: "Painel" }] },
-    { titulo: "Carteira", itens: [{ para: "/clientes", rotulo: "Clientes" }] },
+    { titulo: "Carteira", itens: [{ para: "/clientes", rotulo: "Clientes" }, { para: "/churn", rotulo: "Risco de churn" }] },
     {
       titulo: "Precificação",
       itens: [
         { para: "/recomendacoes", rotulo: "Recomendações" },
         { para: "/cotacao", rotulo: "Cotação" },
-        { para: "/politicas", rotulo: "Políticas" },
-        { para: "/laboratorio", rotulo: "Laboratório" },
       ],
     },
-    {
-      titulo: "Acompanhamento",
-      itens: [
-        { para: "/acompanhamento", rotulo: "Divergências e alertas" },
-        { para: "/provisorios", rotulo: "Provisórios" },
-        { para: "/diagnostico", rotulo: "Diagnóstico" },
-      ],
-    },
+    { titulo: "Acompanhamento", itens: [{ para: "/acompanhamento", rotulo: "Divergências e vínculos" }] },
     ...(administra
-      ? [{ titulo: "Administração", itens: [{ para: "/usuarios", rotulo: "Usuários" }, { para: "/administracao", rotulo: "Conectores" }] }]
+      ? [{ titulo: "Administração", itens: [{ para: "/usuarios", rotulo: "Usuários" }] }]
       : []),
   ];
 }

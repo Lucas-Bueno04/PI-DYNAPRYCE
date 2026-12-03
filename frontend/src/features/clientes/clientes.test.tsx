@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ProvedorDeCompetencia } from "../../app/competencia";
 import { definirAcesso } from "../../shared/api/sessao";
@@ -36,11 +37,18 @@ describe("clientes", () => {
     expect(screen.getByText("C0002")).toBeInTheDocument();
   });
 
-  it("abre o detalhe do contrato ao clicar na linha", async () => {
+  it("clicar na linha abre a ficha do contrato", async () => {
     simularApi({ "GET /api/v1/clientes": [200, LISTA] });
-    renderizar(<ProvedorDeCompetencia><Clientes /></ProvedorDeCompetencia>);
+    renderizar(
+      <ProvedorDeCompetencia>
+        <Routes>
+          <Route path="/" element={<Clientes />} />
+          <Route path="/clientes/:contratoId" element={<p>ficha aberta</p>} />
+        </Routes>
+      </ProvedorDeCompetencia>,
+    );
     await userEvent.click(await screen.findByText("C0001"));
-    expect(await screen.findByText("Contrato C0001")).toBeInTheDocument();
-    expect(screen.getByText(/não guarda nome nem CNPJ/)).toBeInTheDocument();
+    expect(await screen.findByText("ficha aberta")).toBeInTheDocument();
   });
+
 });

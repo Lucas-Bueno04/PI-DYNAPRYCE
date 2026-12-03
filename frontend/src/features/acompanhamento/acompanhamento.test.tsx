@@ -90,9 +90,9 @@ describe("acompanhamento", () => {
     definirAcesso(tokenFalso({ roles: ["analisar"], mfa: false }));
     simularApi({ "GET /api/v1/divergencias": [200, []], "GET /api/v1/vinculos/pendencias": [500] });
     tela();
-    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos pendentes" }));
+    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("pendências");
-    expect(screen.queryByText("Nenhuma pendência.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nenhuma pendência/)).not.toBeInTheDocument();
   });
 
   it("lista as empresas sem vínculo na competência escolhida", async () => {
@@ -100,9 +100,55 @@ describe("acompanhamento", () => {
     definirAcesso(tokenFalso({ roles: ["analisar"], mfa: false }));
     const pedidos = simularApi({ "GET /api/v1/divergencias": [200, []], "GET /api/v1/vinculos/pendencias": [200, ["P123"]] });
     tela();
-    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos pendentes" }));
+    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos" }));
     expect(await screen.findByText("P123")).toBeInTheDocument();
     expect(pedidos.find((p) => p.caminho.endsWith("/pendencias"))?.consulta.get("competencia")).toBe("2026-03");
     localStorage.clear();
+  });
+
+  it("vincula a empresa pendente a um contrato", async () => {
+    localStorage.setItem("dynaprice.competencia", "2026-03");
+    definirAcesso(tokenFalso({ roles: ["analisar"], mfa: false }));
+    const pedidos = simularApi({
+      "GET /api/v1/divergencias": [200, []],
+      "GET /api/v1/vinculos/pendencias": [200, ["P123"]],
+      "GET /api/v1/clientes": [200, [{ contrato_id: "C0007", regime: "LP" }]],
+      "POST /api/v1/vinculos": [204],
+    });
+    tela();
+    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Vincular" }));
+    await userEvent.click(await screen.findByPlaceholderText("Busque pelo código"));
+    await userEvent.click(await screen.findByRole("option", { name: "C0007 · LP" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /empresa principal/ }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Vincular" }).at(-1)!);
+    await waitFor(() => expect(pedidos.find((p) => p.metodo === "POST")?.corpo).toEqual({
+      empresa_id: "P123", contrato_id: "C0007", desde: "2026-03", principal: true,
+    }));
+    localStorage.clear();
+  });
+
+  it("vincular sem escolher o contrato avisa e não envia", async () => {
+    definirAcesso(tokenFalso({ roles: ["analisar"], mfa: false }));
+    const pedidos = simularApi({
+      "GET /api/v1/divergencias": [200, []],
+      "GET /api/v1/vinculos/pendencias": [200, ["P123"]],
+      "GET /api/v1/clientes": [200, []],
+    });
+    tela();
+    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Vincular" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Vincular" }).at(-1)!);
+    expect(await screen.findByText("Escolha o contrato.")).toBeInTheDocument();
+    expect(pedidos.some((p) => p.metodo === "POST")).toBe(false);
+  });
+
+  it("aprovador sem papel de analista não vê o botão de vincular", async () => {
+    definirAcesso(tokenFalso({ roles: ["aprovar"], mfa: true }));
+    simularApi({ "GET /api/v1/divergencias": [200, []], "GET /api/v1/vinculos/pendencias": [200, ["P123"]] });
+    tela();
+    await userEvent.click(await screen.findByRole("tab", { name: "Vínculos" }));
+    expect(await screen.findByText("P123")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Vincular" })).not.toBeInTheDocument();
   });
 });
